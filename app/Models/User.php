@@ -2,31 +2,35 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'name',
     'username',
     'phone',
+    'role',
     'email',
     'password',
-])]
-#[Hidden([
-    'password',
-    'remember_token',
+    'must_change_password',
 ])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
-     * Mengatur tipe data atribut model.
+     * Atribut yang tidak boleh ditampilkan dalam serialisasi.
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Mengatur tipe data atribut pengguna.
      */
     protected function casts(): array
     {
@@ -35,5 +39,21 @@ class User extends Authenticatable
             'password' => 'hashed',
             'must_change_password' => 'boolean',
         ];
+    }
+
+    /**
+     * Satu pengguna dapat memiliki banyak pesanan.
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Satu pengguna dapat mencatat banyak transaksi stok masuk.
+     */
+    public function stockEntries(): HasMany
+    {
+        return $this->hasMany(StockEntry::class, 'recorded_by');
     }
 }
