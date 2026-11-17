@@ -40,7 +40,7 @@ class MenuController extends Controller
         }
 
         $menus = $query
-            ->orderBy('name')
+            ->orderBy('code', 'asc')
             ->paginate(10)
             ->withQueryString();
 

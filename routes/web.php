@@ -2,18 +2,23 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\IngredientController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\StockEntryController;
+use App\Models\Ingredient;
+use App\Models\Menu;
+use App\Models\Order;
+use App\Models\StockEntry;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 // Halaman utama
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Route untuk pengguna yang belum login
+// Pengguna yang belum login
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])
         ->name('login');
@@ -22,50 +27,132 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
-// Route untuk pengguna yang sudah login
+// Pengguna yang sudah login
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'destroy'])
         ->name('logout');
 
-    // Dashboard Kasir
+    // Dashboard sesuai peran pengguna
     Route::get('/dashboard', function (Request $request) {
-        if ($request->user()->role === 'manajer') {
-            return redirect()->route('ingredients.index');
+
+        $role = $request->user()->role;
+
+        // Dashboard Manajer
+        if ($role === 'manajer') {
+
+            $totalMenus = Menu::count();
+
+            $totalIngredients = Ingredient::count();
+
+            $menusWithRecipes = Menu::whereHas('recipe.recipeDetails')
+                ->count();
+
+            $lowStockIngredients = Ingredient::whereColumn(
+                'current_stock',
+                '<=',
+                'minimum_stock'
+            )->count();
+
+            $todayStockEntries = StockEntry::whereDate(
+                'entry_date',
+                today()
+            )->count();
+
+            $latestStockEntries = StockEntry::with('ingredient')
+                ->orderByDesc('entry_date')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get();
+
+            return view('dashboard-manager', compact(
+                'totalMenus',
+                'totalIngredients',
+                'menusWithRecipes',
+                'lowStockIngredients',
+                'todayStockEntries',
+                'latestStockEntries'
+            ));
         }
 
-        if ($request->user()->role === 'kasir') {
-            return view('dashboard');
+        // Dashboard Kasir
+        if ($role === 'kasir') {
+
+            $todayOrders = Order::whereDate('order_date', today())
+                ->where('status', '!=', 'dibatalkan')
+                ->count();
+
+            $waitingOrders = Order::whereIn('status', [
+                'baru',
+                'diproses',
+            ])->count();
+
+            $completedOrdersToday = Order::whereDate('order_date', today())
+                ->where('status', 'selesai')
+                ->count();
+
+            $todaySales = Order::whereDate('order_date', today())
+                ->where('status', '!=', 'dibatalkan')
+                ->sum('total');
+
+            return view('dashboard', compact(
+                'todayOrders',
+                'waitingOrders',
+                'completedOrdersToday',
+                'todaySales'
+            ));
         }
 
         abort(403);
     })->name('dashboard');
-
 });
 
-// CRUD Bahan khusus Manajer
+// Seluruh fitur Manajer
 Route::middleware(['auth', 'role:manajer'])->group(function () {
+
     Route::resource('ingredients', IngredientController::class)
         ->except(['show']);
 
     Route::resource('menus', MenuController::class)
-    ->except(['show']);
+        ->except(['show']);
 
     Route::get('/recipes', [RecipeController::class, 'index'])
-    ->name('recipes.index');
+        ->name('recipes.index');
 
     Route::get('/recipes/{menu}/edit', [RecipeController::class, 'edit'])
-    ->name('recipes.edit');
+        ->name('recipes.edit');
 
     Route::put('/recipes/{menu}', [RecipeController::class, 'update'])
-    ->name('recipes.update');
+        ->name('recipes.update');
 
     Route::get('/stock-entries', [StockEntryController::class, 'index'])
-    ->name('stock-entries.index');
+        ->name('stock-entries.index');
 
     Route::get('/stock-entries/create', [StockEntryController::class, 'create'])
         ->name('stock-entries.create');
 
     Route::post('/stock-entries', [StockEntryController::class, 'store'])
         ->name('stock-entries.store');
+});
+
+// Seluruh fitur Kasir
+Route::middleware(['auth', 'role:kasir'])->group(function () {
+
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
+
+    Route::get('/orders/create', [OrderController::class, 'create'])
+        ->name('orders.create');
+
+    Route::post('/orders', [OrderController::class, 'store'])
+        ->name('orders.store');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
+
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+        ->name('orders.status');
+
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+        ->name('orders.cancel');
 });

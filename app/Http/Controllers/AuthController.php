@@ -57,7 +57,7 @@ class AuthController extends Controller
         }
 
         if ($user->role === 'manajer') {
-            return redirect()->route('ingredients.index');
+            return redirect()->route('dashboard');
         }
 
         return redirect()->route('dashboard');

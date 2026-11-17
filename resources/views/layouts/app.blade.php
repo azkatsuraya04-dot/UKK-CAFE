@@ -135,17 +135,25 @@
                     Dashboard
                 </a>
 
-                <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
+                {{-- TRANSAKSI --}}
+                <a
+                    href="{{ route('orders.create') }}"
+                    data-sidebar-link
+                    class="{{ request()->routeIs('orders.create', 'orders.store') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
+
                     <span class="w-5 text-center">&#43;</span>
                     Transaksi Baru
-                    <span class="ml-auto text-[10px]">Segera</span>
-                </div>
+                </a>
 
-                <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
+                {{-- ANTRIAN PESANAN --}}
+                <a
+                    href="{{ route('orders.index') }}"
+                    data-sidebar-link
+                    class="{{ request()->routeIs('orders.index', 'orders.show') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
+
                     <span class="w-5 text-center">&#9638;</span>
                     Antrian Pesanan
-                    <span class="ml-auto text-[10px]">Segera</span>
-                </div>
+                </a>
 
                 <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
                     <span class="w-5 text-center">&#9834;</span>
