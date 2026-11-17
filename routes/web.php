@@ -4,6 +4,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\IngredientController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\StockEntryController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -44,4 +47,25 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::resource('ingredients', IngredientController::class)
         ->except(['show']);
+
+    Route::resource('menus', MenuController::class)
+    ->except(['show']);
+
+    Route::get('/recipes', [RecipeController::class, 'index'])
+    ->name('recipes.index');
+
+    Route::get('/recipes/{menu}/edit', [RecipeController::class, 'edit'])
+    ->name('recipes.edit');
+
+    Route::put('/recipes/{menu}', [RecipeController::class, 'update'])
+    ->name('recipes.update');
+
+    Route::get('/stock-entries', [StockEntryController::class, 'index'])
+    ->name('stock-entries.index');
+
+    Route::get('/stock-entries/create', [StockEntryController::class, 'create'])
+        ->name('stock-entries.create');
+
+    Route::post('/stock-entries', [StockEntryController::class, 'store'])
+        ->name('stock-entries.store');
 });
