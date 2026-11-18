@@ -1,6 +1,8 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CafeDataImportController;
 use App\Http\Controllers\IngredientController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
@@ -116,6 +118,7 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::resource('menus', MenuController::class)
         ->except(['show']);
 
+    // Pengelolaan resep
     Route::get('/recipes', [RecipeController::class, 'index'])
         ->name('recipes.index');
 
@@ -125,6 +128,7 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     Route::put('/recipes/{menu}', [RecipeController::class, 'update'])
         ->name('recipes.update');
 
+    // Stok masuk
     Route::get('/stock-entries', [StockEntryController::class, 'index'])
         ->name('stock-entries.index');
 
@@ -133,6 +137,18 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
 
     Route::post('/stock-entries', [StockEntryController::class, 'store'])
         ->name('stock-entries.store');
+
+    // Impor data CSV
+    Route::get('/data-import', [CafeDataImportController::class, 'index'])
+        ->name('data-import.index');
+
+    Route::post('/data-import', [CafeDataImportController::class, 'store'])
+        ->name('data-import.store');
+
+    Route::get('/data-import/laporan/{filename}', [
+        CafeDataImportController::class,
+        'downloadReport',
+    ])->name('data-import.report');
 });
 
 // Seluruh fitur Kasir

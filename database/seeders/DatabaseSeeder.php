@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             StaffUserSeeder::class,
+            MenuCategorySeeder::class,
         ]);
     }
 }

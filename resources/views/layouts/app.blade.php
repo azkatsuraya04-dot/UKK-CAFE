@@ -104,6 +104,16 @@
                     Bahan
                 </a>
 
+                {{-- IMPOR DATA CSV --}}
+                <a
+                    href="{{ route('data-import.index') }}"
+                    data-sidebar-link
+                    class="{{ request()->routeIs('data-import.*') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
+
+                    <span class="w-5 text-center">&#8593;</span>
+                    Impor Data CSV
+                </a>
+
                 {{-- STOK MASUK --}}
                 <a
                     href="{{ route('stock-entries.index') }}"

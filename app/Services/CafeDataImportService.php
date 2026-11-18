@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -11,18 +12,12 @@ class CafeDataImportService
     private array $summary = [];
     private array $reportRows = [];
 
-    private string $basePath;
-
-    public function __construct()
-    {
-        $this->basePath = database_path('data/Varian_C_Kafe');
-    }
-
-    public function import(): array
-    {
+    public function import(
+        UploadedFile $ingredientFile,
+        UploadedFile $menuFile,
+        UploadedFile $recipeFile
+    ): array {
         $this->summary = [
-            'categories_created' => 0,
-            'categories_existing' => 0,
             'ingredients_created' => 0,
             'ingredients_existing' => 0,
             'ingredients_skipped' => 0,
@@ -33,57 +28,63 @@ class CafeDataImportService
             'recipe_details_existing' => 0,
             'recipe_rows_skipped' => 0,
             'menus_without_valid_recipe' => 0,
-            'demo_stock' => 'belum diterapkan',
         ];
 
         $this->reportRows = [];
 
-        // 1. Kategori menu
-        $this->importCategories();
+        // Baca ketiga file terlebih dahulu.
+        // Jika header salah, data belum akan diubah.
+        $ingredientRows = $this->readCsv(
+            $ingredientFile,
+            'bahan.csv',
+            ['kode', 'nama_bahan', 'satuan', 'stok_awal', 'harga_per_satuan']
+        );
 
-        // 2. Bahan baku
-        $this->importIngredients();
+        $menuRows = $this->readCsv(
+            $menuFile,
+            'menu.csv',
+            ['kode', 'nama_menu', 'kategori', 'harga_jual']
+        );
 
-        // 3. Menu
-        $this->importMenus();
+        $recipeRows = $this->readCsv(
+            $recipeFile,
+            'resep.csv',
+            ['kode_menu', 'nama_bahan', 'takaran', 'satuan']
+        );
 
-        // 4. Resep
-        $this->importRecipes();
-
-        // 5. Periksa menu yang belum memiliki resep valid
+        $this->importIngredients($ingredientRows);
+        $this->importMenus($menuRows);
+        $this->importRecipes($recipeRows);
         $this->checkMenusWithoutRecipe();
 
-        // 6. Terapkan stok demo
-        $this->importDemoStock();
-
-        // 7. Buat laporan hasil import
-        $this->writeReport();
+        $this->summary['report_file'] = $this->writeReport();
+        $this->summary['report_rows'] = count($this->reportRows);
 
         return $this->summary;
     }
 
-    /**
-     * Membaca file CSV dan mengubahnya menjadi array asosiatif.
-     */
-    private function readCsv(string $relativePath): array
-    {
-        $path = $this->basePath . '/' . $relativePath;
+    private function readCsv(
+        UploadedFile $file,
+        string $fileName,
+        array $requiredHeaders
+    ): array {
+        $path = $file->getRealPath();
 
-        if (! file_exists($path)) {
-            throw new RuntimeException("File CSV tidak ditemukan: {$path}");
+        if (! $path || ! is_file($path)) {
+            throw new RuntimeException("File {$fileName} tidak dapat dibaca.");
         }
 
         $handle = fopen($path, 'r');
 
         if ($handle === false) {
-            throw new RuntimeException("File CSV tidak dapat dibuka: {$path}");
+            throw new RuntimeException("File {$fileName} gagal dibuka.");
         }
 
         $headers = fgetcsv($handle, null, ',', '"', '');
 
-        if (! is_array($headers)) {
+        if (! is_array($headers) || count($headers) === 0) {
             fclose($handle);
-            throw new RuntimeException("Header CSV tidak valid: {$path}");
+            throw new RuntimeException("Header {$fileName} tidak valid.");
         }
 
         $headers = array_map(
@@ -91,8 +92,24 @@ class CafeDataImportService
             $headers
         );
 
-        // Menghapus BOM jika ada pada kolom pertama.
+        // Hilangkan BOM dari header pertama jika ada.
         $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', $headers[0]);
+
+        if (count(array_unique($headers)) !== count($headers)) {
+            fclose($handle);
+            throw new RuntimeException("Terdapat header duplikat pada {$fileName}.");
+        }
+
+        $missingHeaders = array_diff($requiredHeaders, $headers);
+
+        if (count($missingHeaders) > 0) {
+            fclose($handle);
+
+            throw new RuntimeException(
+                "Header {$fileName} tidak sesuai. Kolom yang dibutuhkan: " .
+                implode(', ', $requiredHeaders)
+            );
+        }
 
         $rows = [];
         $line = 1;
@@ -106,19 +123,19 @@ class CafeDataImportService
 
             if (count($values) !== count($headers)) {
                 $this->addReport(
-                    $relativePath,
+                    $fileName,
                     $line,
                     'SKIP',
-                    'Jumlah kolom tidak sesuai header CSV.'
+                    'Jumlah kolom tidak sesuai dengan header CSV.'
                 );
 
                 continue;
             }
 
-            $row = array_combine($headers, $values);
-            $row['_line'] = $line;
-
-            $rows[] = $row;
+            $rows[] = [
+                'data' => array_combine($headers, $values),
+                'line' => $line,
+            ];
         }
 
         fclose($handle);
@@ -126,20 +143,11 @@ class CafeDataImportService
         return $rows;
     }
 
-    /**
-     * Membersihkan nama dengan menghapus spasi berlebih.
-     */
     private function cleanName(mixed $value): string
     {
-        $name = preg_replace('/\s+/u', ' ', trim((string) $value));
-
-        return $name ?? '';
+        return preg_replace('/\s+/u', ' ', trim((string) $value)) ?? '';
     }
 
-    /**
-     * Membuat kunci nama agar perbandingan tidak sensitif
-     * terhadap huruf besar/kecil dan spasi berlebih.
-     */
     private function nameKey(mixed $value): string
     {
         $name = $this->cleanName($value);
@@ -149,13 +157,6 @@ class CafeDataImportService
             : strtolower($name);
     }
 
-    /**
-     * Mengubah satuan sumber menjadi satuan dasar.
-     *
-     * kg     -> g  (x 1000)
-     * liter  -> ml (x 1000)
-     * g/ml/pcs tetap.
-     */
     private function unitInfo(string $unit): ?array
     {
         $unit = strtolower(trim($unit));
@@ -163,26 +164,18 @@ class CafeDataImportService
         return match ($unit) {
             'kg' => ['base' => 'g', 'factor' => 1000],
             'g', 'gram', 'grams' => ['base' => 'g', 'factor' => 1],
-
-            'liter', 'litre', 'l' => [
-                'base' => 'ml',
-                'factor' => 1000,
-            ],
-
+            'liter', 'litre', 'l' => ['base' => 'ml', 'factor' => 1000],
             'ml' => ['base' => 'ml', 'factor' => 1],
-
             'pcs', 'pc' => ['base' => 'pcs', 'factor' => 1],
-
             default => null,
         };
     }
 
-    /**
-     * Memeriksa angka positif.
-     */
     private function positiveNumber(mixed $value): ?float
     {
-        if (! is_numeric($value)) {
+        $value = trim((string) $value);
+
+        if ($value === '' || ! is_numeric($value)) {
             return null;
         }
 
@@ -209,88 +202,32 @@ class CafeDataImportService
         ];
     }
 
-    /**
-     * IMPORT KATEGORI
-     */
-    private function importCategories(): void
+    private function importIngredients(array $rows): void
     {
-        $file = 'Data_Seeder_CSV/master_kategori_menu.csv';
-        $rows = $this->readCsv($file);
-
-        $seenNames = [];
-
-        foreach ($rows as $row) {
-            $code = trim((string) ($row['kode_kategori'] ?? ''));
-            $name = $this->cleanName($row['nama_kategori'] ?? '');
-            $key = $this->nameKey($name);
-            $line = $row['_line'];
-
-            if ($code === '' || $name === '') {
-                $this->addReport($file, $line, 'SKIP', 'Kode atau nama kategori kosong.');
-                continue;
-            }
-
-            if (isset($seenNames[$key])) {
-                $this->addReport($file, $line, 'SKIP', 'Kategori duplikat pada CSV.');
-                continue;
-            }
-
-            $seenNames[$key] = true;
-
-            try {
-                $existing = DB::table('menu_categories')
-                    ->where('name', $name)
-                    ->first();
-
-                if ($existing) {
-                    $this->summary['categories_existing']++;
-                    $this->addReport($file, $line, 'EXISTING', 'Kategori sudah tersedia.');
-                    continue;
-                }
-
-                $codeExists = DB::table('menu_categories')
-                    ->where('code', $code)
-                    ->exists();
-
-                if ($codeExists) {
-                    $this->addReport($file, $line, 'SKIP', 'Kode kategori sudah digunakan.');
-                    continue;
-                }
-
-                DB::table('menu_categories')->insert([
-                    'code' => $code,
-                    'name' => $name,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                $this->summary['categories_created']++;
-                $this->addReport($file, $line, 'CREATED', 'Kategori berhasil ditambahkan.');
-            } catch (Throwable $e) {
-                $this->addReport($file, $line, 'ERROR', $e->getMessage());
-            }
-        }
-    }
-
-    /**
-     * IMPORT BAHAN BAKU
-     */
-    private function importIngredients(): void
-    {
-        $file = 'Data_Awal/bahan.csv';
-        $rows = $this->readCsv($file);
-
         $seenCodes = [];
         $seenNames = [];
 
-        foreach ($rows as $row) {
+        $existingByCode = [];
+        $existingByName = [];
+
+        foreach (DB::table('ingredients')->get() as $ingredient) {
+            if ($ingredient->supplier_code) {
+                $existingByCode[$ingredient->supplier_code] = $ingredient;
+            }
+
+            $existingByName[$this->nameKey($ingredient->name)] = $ingredient;
+        }
+
+        foreach ($rows as $item) {
+            $row = $item['data'];
+            $line = $item['line'];
+
+            $file = 'bahan.csv';
             $code = trim((string) ($row['kode'] ?? ''));
             $name = $this->cleanName($row['nama_bahan'] ?? '');
-            $line = $row['_line'];
-
             $key = $this->nameKey($name);
-            $unit = $this->unitInfo((string) ($row['satuan'] ?? ''));
 
+            $unit = $this->unitInfo((string) ($row['satuan'] ?? ''));
             $stock = $this->positiveNumber($row['stok_awal'] ?? null);
             $price = $this->positiveNumber($row['harga_per_satuan'] ?? null);
 
@@ -302,6 +239,7 @@ class CafeDataImportService
                 $price === null
             ) {
                 $this->summary['ingredients_skipped']++;
+
                 $this->addReport(
                     $file,
                     $line,
@@ -314,7 +252,14 @@ class CafeDataImportService
 
             if (isset($seenCodes[$code]) || isset($seenNames[$key])) {
                 $this->summary['ingredients_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Kode atau nama bahan duplikat pada CSV.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Kode atau nama bahan duplikat pada CSV.'
+                );
+
                 continue;
             }
 
@@ -322,51 +267,81 @@ class CafeDataImportService
             $seenNames[$key] = true;
 
             try {
-                $existingCode = DB::table('ingredients')
-                    ->where('supplier_code', $code)
-                    ->first();
+                // Bahan berdasarkan kode sudah tersedia.
+                if (isset($existingByCode[$code])) {
+                    $existing = $existingByCode[$code];
 
-                if ($existingCode) {
-                    if ($existingCode->base_unit !== $unit['base']) {
+                    if ($existing->base_unit !== $unit['base']) {
                         $this->summary['ingredients_skipped']++;
-                        $this->addReport($file, $line, 'SKIP', 'Satuan bahan berbeda dengan data yang sudah ada.');
+
+                        $this->addReport(
+                            $file,
+                            $line,
+                            'SKIP',
+                            'Satuan bahan berbeda dengan data yang sudah ada.'
+                        );
+
                         continue;
                     }
 
                     $this->summary['ingredients_existing']++;
-                    $this->addReport($file, $line, 'EXISTING', 'Bahan dengan kode ini sudah tersedia.');
+
+                    $this->addReport(
+                        $file,
+                        $line,
+                        'EXISTING',
+                        'Bahan dengan kode tersebut sudah tersedia. Data lama dipertahankan.'
+                    );
+
                     continue;
                 }
 
-                $existingName = DB::table('ingredients')
-                    ->where('name', $name)
-                    ->first();
+                // Bahan berdasarkan nama sudah tersedia.
+                if (isset($existingByName[$key])) {
+                    $existing = $existingByName[$key];
 
-                if ($existingName) {
-                    if ($existingName->base_unit !== $unit['base']) {
+                    if ($existing->base_unit !== $unit['base']) {
                         $this->summary['ingredients_skipped']++;
-                        $this->addReport($file, $line, 'SKIP', 'Nama bahan ada, tetapi satuannya berbeda.');
+
+                        $this->addReport(
+                            $file,
+                            $line,
+                            'SKIP',
+                            'Nama bahan sudah ada, tetapi satuannya berbeda.'
+                        );
+
                         continue;
                     }
 
-                    if (! $existingName->supplier_code) {
+                    // Tambahkan kode supplier hanya jika belum memiliki kode.
+                    if (! $existing->supplier_code) {
                         DB::table('ingredients')
-                            ->where('id', $existingName->id)
+                            ->where('id', $existing->id)
                             ->update([
                                 'supplier_code' => $code,
                                 'updated_at' => now(),
                             ]);
+
+                        $existing->supplier_code = $code;
+                        $existingByCode[$code] = $existing;
                     }
 
                     $this->summary['ingredients_existing']++;
-                    $this->addReport($file, $line, 'EXISTING', 'Bahan dengan nama ini sudah tersedia.');
+
+                    $this->addReport(
+                        $file,
+                        $line,
+                        'EXISTING',
+                        'Bahan dengan nama tersebut sudah tersedia. Stok dan harga lama dipertahankan.'
+                    );
+
                     continue;
                 }
 
                 $stockBase = round($stock * $unit['factor'], 3);
                 $priceBase = round($price / $unit['factor'], 4);
 
-                DB::table('ingredients')->insert([
+                $id = DB::table('ingredients')->insertGetId([
                     'supplier_code' => $code,
                     'name' => $name,
                     'base_unit' => $unit['base'],
@@ -378,31 +353,60 @@ class CafeDataImportService
                     'updated_at' => now(),
                 ]);
 
+                $newIngredient = (object) [
+                    'id' => $id,
+                    'supplier_code' => $code,
+                    'name' => $name,
+                    'base_unit' => $unit['base'],
+                ];
+
+                $existingByCode[$code] = $newIngredient;
+                $existingByName[$key] = $newIngredient;
+
                 $this->summary['ingredients_created']++;
-                $this->addReport($file, $line, 'CREATED', 'Bahan berhasil ditambahkan.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'CREATED',
+                    'Bahan berhasil ditambahkan.'
+                );
             } catch (Throwable $e) {
                 $this->summary['ingredients_skipped']++;
-                $this->addReport($file, $line, 'ERROR', $e->getMessage());
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'ERROR',
+                    'Gagal menyimpan bahan: ' . $e->getMessage()
+                );
             }
         }
     }
 
-    /**
-     * IMPORT MENU
-     */
-    private function importMenus(): void
+    private function importMenus(array $rows): void
     {
-        $file = 'Data_Awal/menu.csv';
-        $rows = $this->readCsv($file);
+        $categoryMap = [];
+
+        foreach (DB::table('menu_categories')->get() as $category) {
+            $categoryMap[$this->nameKey($category->name)] = $category;
+        }
+
+        $existingCodes = DB::table('menus')
+            ->pluck('id', 'code')
+            ->all();
 
         $seenCodes = [];
 
-        foreach ($rows as $row) {
+        foreach ($rows as $item) {
+            $row = $item['data'];
+            $line = $item['line'];
+
+            $file = 'menu.csv';
             $code = trim((string) ($row['kode'] ?? ''));
             $name = $this->cleanName($row['nama_menu'] ?? '');
             $categoryName = $this->cleanName($row['kategori'] ?? '');
             $price = $this->positiveNumber($row['harga_jual'] ?? null);
-            $line = $row['_line'];
 
             if (
                 $code === '' ||
@@ -411,40 +415,62 @@ class CafeDataImportService
                 $price === null
             ) {
                 $this->summary['menus_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Data menu tidak valid.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Kode, nama, kategori, atau harga menu tidak valid.'
+                );
+
                 continue;
             }
 
             if (isset($seenCodes[$code])) {
                 $this->summary['menus_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Kode menu duplikat pada CSV.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Kode menu duplikat pada CSV.'
+                );
+
                 continue;
             }
 
             $seenCodes[$code] = true;
 
+            $category = $categoryMap[$this->nameKey($categoryName)] ?? null;
+
+            if (! $category) {
+                $this->summary['menus_skipped']++;
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Kategori menu tidak ditemukan. Periksa data kategori.'
+                );
+
+                continue;
+            }
+
+            if (isset($existingCodes[$code])) {
+                $this->summary['menus_existing']++;
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'EXISTING',
+                    'Menu sudah tersedia. Harga jual dan data lama dipertahankan.'
+                );
+
+                continue;
+            }
+
             try {
-                $category = DB::table('menu_categories')
-                    ->where('name', $categoryName)
-                    ->first();
-
-                if (! $category) {
-                    $this->summary['menus_skipped']++;
-                    $this->addReport($file, $line, 'SKIP', 'Kategori menu tidak ditemukan.');
-                    continue;
-                }
-
-                $existing = DB::table('menus')
-                    ->where('code', $code)
-                    ->first();
-
-                if ($existing) {
-                    $this->summary['menus_existing']++;
-                    $this->addReport($file, $line, 'EXISTING', 'Menu dengan kode ini sudah tersedia.');
-                    continue;
-                }
-
-                DB::table('menus')->insert([
+                $id = DB::table('menus')->insertGetId([
                     'code' => $code,
                     'category_id' => $category->id,
                     'name' => $name,
@@ -454,23 +480,31 @@ class CafeDataImportService
                     'updated_at' => now(),
                 ]);
 
+                $existingCodes[$code] = $id;
+
                 $this->summary['menus_created']++;
-                $this->addReport($file, $line, 'CREATED', 'Menu berhasil ditambahkan.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'CREATED',
+                    'Menu berhasil ditambahkan.'
+                );
             } catch (Throwable $e) {
                 $this->summary['menus_skipped']++;
-                $this->addReport($file, $line, 'ERROR', $e->getMessage());
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'ERROR',
+                    'Gagal menyimpan menu: ' . $e->getMessage()
+                );
             }
         }
     }
 
-    /**
-     * IMPORT RESEP
-     */
-    private function importRecipes(): void
+    private function importRecipes(array $rows): void
     {
-        $file = 'Data_Awal/resep.csv';
-        $rows = $this->readCsv($file);
-
         $ingredientMap = [];
 
         foreach (DB::table('ingredients')->get() as $ingredient) {
@@ -485,32 +519,50 @@ class CafeDataImportService
 
         $seenDetails = [];
 
-        foreach ($rows as $row) {
+        foreach ($rows as $item) {
+            $row = $item['data'];
+            $line = $item['line'];
+
+            $file = 'resep.csv';
             $menuCode = trim((string) ($row['kode_menu'] ?? ''));
             $ingredientName = $this->cleanName($row['nama_bahan'] ?? '');
             $quantity = $this->positiveNumber($row['takaran'] ?? null);
             $unit = $this->unitInfo((string) ($row['satuan'] ?? ''));
-            $line = $row['_line'];
 
-            if ($menuCode === '' || $ingredientName === '' || $quantity === null || ! $unit) {
+            if (
+                $menuCode === '' ||
+                $ingredientName === '' ||
+                $quantity === null ||
+                ! $unit
+            ) {
                 $this->summary['recipe_rows_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Data resep atau takaran tidak valid.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Data resep atau takaran tidak valid.'
+                );
+
                 continue;
             }
 
-            if (! isset($menuMap[$menuCode])) {
+            $menu = $menuMap[$menuCode] ?? null;
+
+            if (! $menu) {
                 $this->summary['recipe_rows_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Kode menu tidak ditemukan.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Kode menu tidak ditemukan.'
+                );
+
                 continue;
             }
 
-            /*
-             * Alias typo yang memang disetujui:
-             * Biji kopi arabica pada MNU-005
-             * dipetakan ke Biji kopi arabika.
-             *
-             * Nama bahan lain yang tidak ditemukan tetap dilewati.
-             */
+            // Alias khusus sesuai petunjuk normalisasi.
             if (
                 $menuCode === 'MNU-005' &&
                 $this->nameKey($ingredientName) === $this->nameKey('Biji kopi arabica')
@@ -518,184 +570,134 @@ class CafeDataImportService
                 $ingredientName = 'Biji kopi arabika';
             }
 
-            $ingredientKey = $this->nameKey($ingredientName);
-            $ingredient = $ingredientMap[$ingredientKey] ?? null;
+            $ingredient = $ingredientMap[$this->nameKey($ingredientName)] ?? null;
 
             if (! $ingredient) {
                 $this->summary['recipe_rows_skipped']++;
-                $this->addReport($file, $line, 'SKIP', "Bahan tidak ditemukan: {$ingredientName}.");
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    "Bahan tidak ditemukan: {$ingredientName}."
+                );
+
                 continue;
             }
 
             if ($ingredient->base_unit !== $unit['base']) {
                 $this->summary['recipe_rows_skipped']++;
-                $this->addReport($file, $line, 'SKIP', 'Satuan resep tidak sesuai dengan satuan dasar bahan.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'SKIP',
+                    'Satuan resep tidak sesuai dengan satuan dasar bahan.'
+                );
+
                 continue;
             }
 
-            $menu = $menuMap[$menuCode];
-            $detailKey = $menuCode . ':' . $ingredient->id;
+            $detailKey = $menu->id . ':' . $ingredient->id;
 
             if (isset($seenDetails[$detailKey])) {
                 $this->summary['recipe_details_existing']++;
-                $this->addReport($file, $line, 'EXISTING', 'Bahan resep duplikat pada CSV.');
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'EXISTING',
+                    'Detail resep duplikat pada CSV.'
+                );
+
                 continue;
             }
 
             $seenDetails[$detailKey] = true;
 
             try {
-                $recipe = DB::table('recipes')
-                    ->where('menu_id', $menu->id)
-                    ->first();
+                $result = DB::transaction(function () use (
+                    $menu,
+                    $ingredient,
+                    $quantity,
+                    $unit
+                ) {
+                    $recipe = DB::table('recipes')
+                        ->where('menu_id', $menu->id)
+                        ->first();
 
-                if (! $recipe) {
-                    $recipeId = DB::table('recipes')->insertGetId([
-                        'menu_id' => $menu->id,
+                    if (! $recipe) {
+                        $recipeId = DB::table('recipes')->insertGetId([
+                            'menu_id' => $menu->id,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    } else {
+                        $recipeId = $recipe->id;
+                    }
+
+                    $exists = DB::table('recipe_details')
+                        ->where('recipe_id', $recipeId)
+                        ->where('ingredient_id', $ingredient->id)
+                        ->exists();
+
+                    if ($exists) {
+                        return false;
+                    }
+
+                    DB::table('recipe_details')->insert([
+                        'recipe_id' => $recipeId,
+                        'ingredient_id' => $ingredient->id,
+                        'quantity' => round($quantity * $unit['factor'], 3),
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+
+                    return true;
+                });
+
+                if ($result) {
+                    $this->summary['recipe_details_created']++;
+
+                    $this->addReport(
+                        $file,
+                        $line,
+                        'CREATED',
+                        'Detail resep berhasil ditambahkan.'
+                    );
                 } else {
-                    $recipeId = $recipe->id;
-                }
-
-                $existingDetail = DB::table('recipe_details')
-                    ->where('recipe_id', $recipeId)
-                    ->where('ingredient_id', $ingredient->id)
-                    ->exists();
-
-                if ($existingDetail) {
                     $this->summary['recipe_details_existing']++;
-                    $this->addReport($file, $line, 'EXISTING', 'Detail resep sudah tersedia.');
-                    continue;
+
+                    $this->addReport(
+                        $file,
+                        $line,
+                        'EXISTING',
+                        'Detail resep sudah tersedia. Takaran lama dipertahankan.'
+                    );
                 }
-
-                DB::table('recipe_details')->insert([
-                    'recipe_id' => $recipeId,
-                    'ingredient_id' => $ingredient->id,
-                    'quantity' => round($quantity * $unit['factor'], 3),
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                $this->summary['recipe_details_created']++;
-                $this->addReport($file, $line, 'CREATED', 'Detail resep berhasil ditambahkan.');
             } catch (Throwable $e) {
                 $this->summary['recipe_rows_skipped']++;
-                $this->addReport($file, $line, 'ERROR', $e->getMessage());
+
+                $this->addReport(
+                    $file,
+                    $line,
+                    'ERROR',
+                    'Gagal menyimpan detail resep: ' . $e->getMessage()
+                );
             }
         }
     }
 
-    /**
-     * Menghitung menu yang belum mempunyai detail resep valid.
-     */
     private function checkMenusWithoutRecipe(): void
     {
-        $count = DB::table('menus')
+        $this->summary['menus_without_valid_recipe'] = DB::table('menus')
             ->leftJoin('recipes', 'menus.id', '=', 'recipes.menu_id')
             ->leftJoin('recipe_details', 'recipes.id', '=', 'recipe_details.recipe_id')
             ->whereNull('recipe_details.id')
             ->count();
-
-        $this->summary['menus_without_valid_recipe'] = $count;
     }
 
-    /**
-     * Stok demo harus di-set, bukan ditambahkan.
-     * Contoh: 0.3 liter = tepat 300 ml.
-     *
-     * Marker mencegah stok demo diterapkan ulang ketika
-     * command dijalankan kembali.
-     */
-    private function importDemoStock(): void
-    {
-        $file = 'Data_Seeder_CSV/seed_stok_demo.csv';
-
-        $markerPath = storage_path('app/cafe-data-import/initial-import.json');
-
-        if (file_exists($markerPath)) {
-            $this->summary['demo_stock'] = 'sudah diterapkan sebelumnya';
-            return;
-        }
-
-        $rows = $this->readCsv($file);
-
-        if (count($rows) === 0) {
-            $this->summary['demo_stock'] = 'tidak ada data stok demo';
-            return;
-        }
-
-        $successCount = 0;
-        $allSuccessful = true;
-
-        foreach ($rows as $row) {
-            $name = $this->cleanName($row['nama_bahan'] ?? '');
-            $quantity = $this->positiveNumber($row['jumlah'] ?? null);
-            $unit = $this->unitInfo((string) ($row['satuan'] ?? ''));
-            $line = $row['_line'];
-
-            if ($name === '' || $quantity === null || ! $unit) {
-                $allSuccessful = false;
-                $this->addReport($file, $line, 'SKIP', 'Data stok demo tidak valid.');
-                continue;
-            }
-
-            $ingredient = DB::table('ingredients')
-                ->where('name', $name)
-                ->first();
-
-            if (! $ingredient) {
-                $allSuccessful = false;
-                $this->addReport($file, $line, 'SKIP', "Bahan stok demo tidak ditemukan: {$name}.");
-                continue;
-            }
-
-            if ($ingredient->base_unit !== $unit['base']) {
-                $allSuccessful = false;
-                $this->addReport($file, $line, 'SKIP', 'Satuan stok demo tidak sesuai.');
-                continue;
-            }
-
-            DB::table('ingredients')
-                ->where('id', $ingredient->id)
-                ->update([
-                    'current_stock' => round($quantity * $unit['factor'], 3),
-                    'updated_at' => now(),
-                ]);
-
-            $successCount++;
-
-            $this->addReport(
-                $file,
-                $line,
-                'UPDATED',
-                "Stok {$name} diatur menjadi " .
-                round($quantity * $unit['factor'], 3) . " {$unit['base']}."
-            );
-        }
-
-        if ($successCount > 0 && $allSuccessful) {
-            $directory = dirname($markerPath);
-
-            if (! is_dir($directory)) {
-                mkdir($directory, 0755, true);
-            }
-
-            file_put_contents($markerPath, json_encode([
-                'applied_at' => now()->toDateTimeString(),
-            ], JSON_PRETTY_PRINT));
-
-            $this->summary['demo_stock'] = 'berhasil diterapkan';
-        } else {
-            $this->summary['demo_stock'] = 'belum berhasil sepenuhnya';
-        }
-    }
-
-    /**
-     * Menyimpan laporan baris yang dibuat, dilewati, atau gagal.
-     */
-    private function writeReport(): void
+    private function writeReport(): string
     {
         $directory = storage_path('app/cafe-import-reports');
 
@@ -703,16 +705,24 @@ class CafeDataImportService
             mkdir($directory, 0755, true);
         }
 
-        $filename = 'cafe-import-' . now()->format('Ymd-His') . '.csv';
-        $path = $directory . '/' . $filename;
+        $filename = 'cafe-import-' . now()->format('Ymd-His-u') . '.csv';
+        $path = $directory . DIRECTORY_SEPARATOR . $filename;
 
         $handle = fopen($path, 'w');
 
         if ($handle === false) {
-            throw new RuntimeException('Tidak dapat membuat file laporan import.');
+            throw new RuntimeException('Laporan impor tidak dapat dibuat.');
         }
 
-        fputcsv($handle, ['file', 'baris', 'status', 'keterangan'], ',', '"', '');
+        // BOM agar karakter Indonesia terbaca baik di Excel.
+        fwrite($handle, "\xEF\xBB\xBF");
+
+        fputcsv($handle, [
+            'file',
+            'baris',
+            'status',
+            'keterangan',
+        ]);
 
         foreach ($this->reportRows as $report) {
             fputcsv($handle, [
@@ -720,12 +730,11 @@ class CafeDataImportService
                 $report['baris'],
                 $report['status'],
                 $report['keterangan'],
-            ], ',', '"', '');
+            ]);
         }
 
         fclose($handle);
 
-        $this->summary['report_file'] = $path;
-        $this->summary['report_rows'] = count($this->reportRows);
+        return $filename;
     }
 }
