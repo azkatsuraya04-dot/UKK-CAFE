@@ -124,12 +124,16 @@
                     Stok Masuk
                 </a>
 
+                
                 {{-- LAPORAN --}}
-                <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
+                <a
+                    href="{{ route('reports.sales.index') }}"
+                    data-sidebar-link
+                    class="{{ request()->routeIs('reports.*') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
+
                     <span class="w-5 text-center">&#9635;</span>
                     Laporan
-                    <span class="ml-auto text-[10px]">Segera</span>
-                </div>
+                </a>
 
             @elseif (auth()->user()->role === 'kasir')
 

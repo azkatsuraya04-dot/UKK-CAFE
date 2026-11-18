@@ -1,6 +1,6 @@
-
 <?php
 
+use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CafeDataImportController;
 use App\Http\Controllers\IngredientController;
@@ -149,6 +149,10 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
         CafeDataImportController::class,
         'downloadReport',
     ])->name('data-import.report');
+
+    // Laporan penjualan per menu
+    Route::get('/reports/sales', [SalesReportController::class, 'index'])
+    ->name('reports.sales.index');
 });
 
 // Seluruh fitur Kasir
