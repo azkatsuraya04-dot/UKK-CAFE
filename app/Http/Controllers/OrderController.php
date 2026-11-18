@@ -22,12 +22,13 @@ class OrderController extends Controller
         $status = $request->query('status');
 
         $allowedStatuses = [
-            'antrian',
-            'baru',
-            'diproses',
-            'selesai',
-            'dibatalkan',
-        ];
+        'antrian',
+        'riwayat',
+        'baru',
+        'diproses',
+        'selesai',
+        'dibatalkan',
+    ];
 
         if (! in_array($status, $allowedStatuses, true)) {
             $status = null;
@@ -38,6 +39,8 @@ class OrderController extends Controller
 
         if ($status === 'antrian') {
             $query->whereIn('status', ['baru', 'diproses']);
+        } elseif ($status === 'riwayat') {
+            $query->whereIn('status', ['selesai', 'dibatalkan']);
         } elseif ($status !== null) {
             $query->where('status', $status);
         }

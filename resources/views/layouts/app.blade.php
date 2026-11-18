@@ -69,13 +69,6 @@
                     Dashboard
                 </a>
 
-                {{-- TRANSAKSI --}}
-                <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
-                    <span class="w-5 text-center">&#9776;</span>
-                    Transaksi
-                    <span class="ml-auto text-[10px]">Segera</span>
-                </div>
-
                 {{-- MENU --}}
                 <a
                     href="{{ route('menus.index') }}"
@@ -159,22 +152,29 @@
                     Transaksi Baru
                 </a>
 
-                {{-- ANTRIAN PESANAN --}}
+                    {{-- ANTRIAN PESANAN --}}
+                    <a
+                        href="{{ route('orders.index', ['status' => 'antrian']) }}"
+                        data-sidebar-link
+                        class="{{ request()->routeIs('orders.index') && request('status') === 'antrian'
+                            ? 'bg-[#d6811c] font-semibold text-white shadow-md'
+                            : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition"
+                    >
+                        <span class="w-5 text-center">&#9638;</span>
+                        Antrian Pesanan
+                    </a>
+
+                {{-- RIWAYAT TRANSAKSI --}}
                 <a
-                    href="{{ route('orders.index') }}"
+                    href="{{ route('orders.index', ['status' => 'riwayat']) }}"
                     data-sidebar-link
-                    class="{{ request()->routeIs('orders.index', 'orders.show') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
-
-                    <span class="w-5 text-center">&#9638;</span>
-                    Antrian Pesanan
-                </a>
-
-                <div class="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm text-[#d8c8b8]/60">
+                    class="{{ request()->routeIs('orders.index') && request('status') === 'riwayat'
+                        ? 'bg-[#d6811c] font-semibold text-white shadow-md'
+                        : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition"
+                >
                     <span class="w-5 text-center">&#9834;</span>
                     Riwayat Transaksi
-                    <span class="ml-auto text-[10px]">Segera</span>
-                </div>
-
+                </a>
 
                 {{-- RESET PASSWORD PELANGGAN --}}
                 <a
