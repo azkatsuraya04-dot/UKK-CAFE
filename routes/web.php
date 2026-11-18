@@ -38,10 +38,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])
         ->name('logout');
 
-    // Laporan margin per menu
-    Route::get('/reports/margin', [MarginReportController::class, 'index'])
-    ->name('reports.margin.index');
-
     // Dashboard sesuai peran pengguna
     Route::get('/dashboard', function (Request $request) {
 
@@ -164,6 +160,10 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     // Laporan bahan menipis
     Route::get('/reports/low-stock', [LowStockReportController::class, 'index'])
     ->name('reports.low-stock.index');
+
+    // Laporan margin per menu
+    Route::get('/reports/margin', [MarginReportController::class, 'index'])
+    ->name('reports.margin.index');
 
     // Sinkronisasi harga dari Supplier
     Route::post('/ingredients/sync-prices', [
