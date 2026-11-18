@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CustomerPasswordResetController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\SupplierSyncController;
 use App\Http\Controllers\MarginReportController;
@@ -200,4 +201,15 @@ Route::middleware(['auth', 'role:kasir'])->group(function () {
 
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])
         ->name('orders.cancel');
+
+    // Reset password Pelanggan
+    Route::get('/customers/reset-password', [
+        CustomerPasswordResetController::class,
+        'index',
+    ])->name('customers.password-reset.index');
+
+    Route::post('/customers/{customer}/reset-password', [
+        CustomerPasswordResetController::class,
+        'store',
+    ])->name('customers.password-reset.store');
 });
