@@ -183,6 +183,16 @@
 
             @endif
 
+            {{-- GANTI PASSWORD --}}
+            <a
+                href="{{ route('password.edit') }}"
+                data-sidebar-link
+                class="{{ request()->routeIs('password.*') ? 'bg-[#d6811c] font-semibold text-white shadow-md' : 'text-[#f4e9dd] hover:bg-white/10' }} flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition">
+
+                <span class="w-5 text-center">&#128274;</span>
+                Ganti Password
+            </a>
+
         </nav>
 
         {{-- KELUAR --}}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\SupplierSyncController;
 use App\Http\Controllers\MarginReportController;
 use App\Http\Controllers\LowStockReportController;
@@ -37,6 +38,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'destroy'])
         ->name('logout');
+
+    // Ganti password Manajer dan Kasir
+    Route::get('/password/edit', [PasswordController::class, 'edit'])
+    ->name('password.edit');
+
+    Route::put('/password', [PasswordController::class, 'update'])
+    ->name('password.update');
 
     // Dashboard sesuai peran pengguna
     Route::get('/dashboard', function (Request $request) {
