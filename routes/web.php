@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CafeDataImportController;
@@ -153,6 +154,10 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     // Laporan penjualan per menu
     Route::get('/reports/sales', [SalesReportController::class, 'index'])
     ->name('reports.sales.index');
+
+    // Laporan bahan menipis
+    Route::get('/reports/low-stock', [LowStockReportController::class, 'index'])
+    ->name('reports.low-stock.index');
 });
 
 // Seluruh fitur Kasir

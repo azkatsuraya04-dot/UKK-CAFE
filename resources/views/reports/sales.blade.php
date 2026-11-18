@@ -18,6 +18,24 @@
         </p>
     </div>
 
+
+    {{-- NAVIGASI LAPORAN --}}
+    <div class="flex flex-wrap gap-2">
+        <a
+            href="{{ route('reports.sales.index') }}"
+            class="rounded-lg bg-[#6b422b] px-4 py-2 text-sm font-semibold text-white"
+        >
+            Penjualan per Menu
+        </a>
+
+        <a
+            href="{{ route('reports.low-stock.index') }}"
+            class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+        >
+            Bahan Menipis
+        </a>
+    </div>
+
     {{-- FILTER PERIODE --}}
     <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
 
