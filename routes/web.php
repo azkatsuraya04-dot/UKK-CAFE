@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MarginReportController;
 use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\AuthController;
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'destroy'])
         ->name('logout');
+
+    // Laporan margin per menu
+    Route::get('/reports/margin', [MarginReportController::class, 'index'])
+    ->name('reports.margin.index');
 
     // Dashboard sesuai peran pengguna
     Route::get('/dashboard', function (Request $request) {

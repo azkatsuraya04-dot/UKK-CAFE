@@ -34,6 +34,13 @@
         >
             Bahan Menipis
         </a>
+
+            <a
+                href="{{ route('reports.margin.index') }}"
+                class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
+            >
+                Margin per Menu
+            </a>
     </div>
 
     {{-- FILTER PERIODE --}}
