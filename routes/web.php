@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SupplierSyncController;
 use App\Http\Controllers\MarginReportController;
 use App\Http\Controllers\LowStockReportController;
 use App\Http\Controllers\SalesReportController;
@@ -163,6 +164,12 @@ Route::middleware(['auth', 'role:manajer'])->group(function () {
     // Laporan bahan menipis
     Route::get('/reports/low-stock', [LowStockReportController::class, 'index'])
     ->name('reports.low-stock.index');
+
+    // Sinkronisasi harga dari Supplier
+    Route::post('/ingredients/sync-prices', [
+    SupplierSyncController::class,
+    'store',
+    ])->name('ingredients.sync-prices');
 });
 
 // Seluruh fitur Kasir

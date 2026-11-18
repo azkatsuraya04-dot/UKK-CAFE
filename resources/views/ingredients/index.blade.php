@@ -19,6 +19,41 @@
 
 <div class="space-y-6">
 
+        @if (session('supplier_sync_result'))
+            @php
+                $sync = session('supplier_sync_result');
+            @endphp
+
+            <div class="rounded-xl border p-4
+                {{ $sync['using_fallback']
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-green-200 bg-green-50 text-green-800' }}">
+
+                <p class="font-semibold">{{ $sync['message'] }}</p>
+
+                @if ($sync['using_fallback'])
+                    <p class="mt-1 text-sm">
+                        Harga terakhir yang tersimpan tetap digunakan.
+                        Periksa tanggal pembaruan pada tabel bahan.
+                    </p>
+                @else
+                    <div class="mt-2 space-y-1 text-sm">
+                        <p>Tanggal data Supplier: {{ $sync['price_date'] }}</p>
+                        <p>Harga berhasil diperbarui: {{ $sync['updated'] }}</p>
+                        <p>Data dilewati: {{ $sync['skipped'] }}</p>
+                    </div>
+
+                    @if (count($sync['skipped_details']) > 0)
+                        <ul class="mt-2 list-inside list-disc text-sm">
+                            @foreach ($sync['skipped_details'] as $detail)
+                                <li>{{ $detail }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                @endif
+            </div>
+        @endif
+
     {{-- JUDUL HALAMAN --}}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 
@@ -36,11 +71,31 @@
             </p>
         </div>
 
-        <a href="{{ route('ingredients.create') }}"
-           class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#d6811c] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#d6811c]/15 transition hover:bg-[#b96a13]">
-            <span class="text-lg leading-none">+</span>
-            Tambah Bahan
-        </a>
+                <div class="flex flex-col gap-2 sm:flex-row">
+
+            <form
+                action="{{ route('ingredients.sync-prices') }}"
+                method="POST"
+            >
+                @csrf
+
+                <button
+                    type="submit"
+                    class="inline-flex w-full items-center justify-center rounded-xl border border-[#d6811c] px-5 py-3 text-sm font-bold text-[#a96113] transition hover:bg-[#fff0d9]"
+                >
+                    Sinkronisasi Harga Supplier
+                </button>
+            </form>
+
+            <a
+                href="{{ route('ingredients.create') }}"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#d6811c] px-5 py-3 text-sm font-bold text-white shadow-md shadow-[#d6811c]/15 transition hover:bg-[#b96a13]"
+            >
+                <span class="text-lg leading-none">+</span>
+                Tambah Bahan
+            </a>
+
+        </div>
 
     </div>
 
@@ -157,9 +212,22 @@
 
                             <td class="px-5 py-4 text-[#60432f]">
                                 @if ($ingredient->unit_price !== null)
-                                    Rp {{ $formatPrice($ingredient->unit_price) }}
+                                    <span>
+                                        Rp {{ $formatPrice($ingredient->unit_price) }}
+                                    </span>
+
+                                    <p class="mt-1 text-xs text-[#987d68]">
+                                        @if ($ingredient->price_updated_at)
+                                            Diperbarui:
+                                            {{ $ingredient->price_updated_at->format('d/m/Y') }}
+                                        @else
+                                            Belum diperbarui oleh Supplier
+                                        @endif
+                                    </p>
                                 @else
-                                    <span class="text-[#ad9a88]">Belum tersedia</span>
+                                    <span class="text-[#ad9a88]">
+                                        Belum tersedia
+                                    </span>
                                 @endif
                             </td>
 
