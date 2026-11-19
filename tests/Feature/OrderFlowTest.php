@@ -198,6 +198,174 @@ class OrderFlowTest extends TestCase
         );
     }
 
+
+    /**
+     * BUTIR 5:
+     * Menu otomatis ditampilkan Habis jika stok tidak cukup
+     * untuk membuat satu porsi.
+     */
+    public function test_order_form_marks_menu_habis_when_stock_is_insufficient(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient(
+            'Bahan Stok Terbatas',
+            'ml',
+            5,
+            20
+        );
+
+        $menu = $this->menu(
+            'TEST-003',
+            'Menu Habis Uji',
+            25000
+        );
+
+        // Satu porsi membutuhkan 10 ml.
+        $this->recipe($menu, [
+            [$ingredient, 10],
+        ]);
+
+        $response = $this->actingAs($cashier)
+            ->get(route('orders.create'));
+
+        $response->assertOk();
+        $response->assertSee('Menu Habis Uji');
+        $response->assertSee('(Habis)');
+        $response->assertSee('data-sold-out="1"', false);
+        $response->assertSee('disabled', false);
+    }
+
+    /**
+     * Menu nonaktif dan menu tanpa resep tidak ditampilkan
+     * dalam pilihan transaksi baru.
+     */
+    public function test_order_form_excludes_inactive_menu_and_menu_without_recipe(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient(
+            'Bahan Menu Uji',
+            'g',
+            100,
+            100
+        );
+
+        $activeMenu = $this->menu(
+            'TEST-004',
+            'Menu Aktif Uji',
+            20000
+        );
+
+        $this->recipe($activeMenu, [
+            [$ingredient, 10],
+        ]);
+
+        $inactiveMenu = $this->menu(
+            'TEST-005',
+            'Menu Nonaktif Uji',
+            22000
+        );
+
+        $inactiveMenu->update([
+            'is_active' => false,
+        ]);
+
+        $this->recipe($inactiveMenu, [
+            [$ingredient, 10],
+        ]);
+
+        // Menu aktif tetapi belum mempunyai resep.
+        $this->menu(
+            'TEST-006',
+            'Menu Tanpa Resep Uji',
+            18000
+        );
+
+        $response = $this->actingAs($cashier)
+            ->get(route('orders.create'));
+
+        $response->assertOk();
+        $response->assertSee('Menu Aktif Uji');
+        $response->assertDontSee('Menu Nonaktif Uji');
+        $response->assertDontSee('Menu Tanpa Resep Uji');
+    }
+
+    /**
+     * Menu nonaktif tetap harus ditolak
+     * meskipun dikirim melalui request langsung.
+     */
+    public function test_inactive_menu_cannot_be_ordered_directly(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient(
+            'Bahan Menu Nonaktif',
+            'g',
+            500,
+            100
+        );
+
+        $menu = $this->menu(
+            'TEST-007',
+            'Menu Nonaktif Uji',
+            20000
+        );
+
+        $menu->update([
+            'is_active' => false,
+        ]);
+
+        $this->recipe($menu, [
+            [$ingredient, 10],
+        ]);
+
+        $response = $this->submitOrder($cashier, [
+            [
+                'menu_id' => $menu->id,
+                'quantity' => 1,
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('items');
+
+        $this->assertDatabaseCount('orders', 0);
+
+        $this->assertEqualsWithDelta(
+            500,
+            (float) $ingredient->fresh()->current_stock,
+            0.001
+        );
+    }
+
+    /**
+     * Menu tanpa resep harus ditolak
+     * meskipun dikirim melalui request langsung.
+     */
+    public function test_menu_without_recipe_cannot_be_ordered_directly(): void
+    {
+        $cashier = $this->cashier();
+
+        $menu = $this->menu(
+            'TEST-008',
+            'Menu Tanpa Resep Uji',
+            20000
+        );
+
+        $response = $this->submitOrder($cashier, [
+            [
+                'menu_id' => $menu->id,
+                'quantity' => 1,
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('items');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('recipes', 0);
+    }
+
+
     /**
      * BUTIR 6:
      * Pembatalan mengembalikan stok hanya satu kali.

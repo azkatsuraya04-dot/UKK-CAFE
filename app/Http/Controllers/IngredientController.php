@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ingredient;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -10,6 +11,50 @@ use Illuminate\View\View;
 
 class IngredientController extends Controller
 {
+    /**
+     * Memeriksa keunikan nama bahan tanpa membedakan
+     * kapitalisasi dan spasi di awal/akhir.
+     */
+    private function normalizedNameUniqueRule(
+        ?Ingredient $ignore = null
+    ): Closure {
+        return function ($attribute, $value, $fail) use ($ignore): void {
+            if (! is_string($value)) {
+                return;
+            }
+
+            $normalizedName = mb_strtolower(trim($value), 'UTF-8');
+
+            $query = Ingredient::query()
+                ->whereRaw('LOWER(TRIM(name)) = ?', [$normalizedName]);
+
+            if ($ignore !== null) {
+                $query->where('id', '!=', $ignore->id);
+            }
+
+            if ($query->exists()) {
+                $fail(
+                    'Nama bahan sudah digunakan. ' .
+                    'Perbedaan huruf besar/kecil atau spasi tidak diperbolehkan.'
+                );
+            }
+        };
+    }
+
+    /**
+     * Membersihkan spasi nama bahan.
+     */
+    private function normalizeNameInput(Request $request): void
+    {
+        $name = $request->input('name');
+
+        if (is_string($name)) {
+            $request->merge([
+                'name' => trim($name),
+            ]);
+        }
+    }
+
     /**
      * Menampilkan daftar bahan dan filter pencarian.
      */
@@ -19,7 +64,7 @@ class IngredientController extends Controller
 
         $status = $request->query('status', 'semua');
 
-        if (!in_array($status, ['semua', 'menipis', 'tersedia'], true)) {
+        if (! in_array($status, ['semua', 'menipis', 'tersedia'], true)) {
             $status = 'semua';
         }
 
@@ -60,6 +105,8 @@ class IngredientController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->normalizeNameInput($request);
+
         $validated = $request->validate([
             'supplier_code' => [
                 'nullable',
@@ -67,33 +114,28 @@ class IngredientController extends Controller
                 'max:50',
                 'unique:ingredients,supplier_code',
             ],
-
             'name' => [
                 'required',
                 'string',
                 'max:100',
-                'unique:ingredients,name',
+                $this->normalizedNameUniqueRule(),
             ],
-
             'base_unit' => [
                 'required',
                 Rule::in(['g', 'ml', 'pcs']),
             ],
-
             'minimum_stock' => [
                 'required',
                 'numeric',
                 'min:0',
                 'decimal:0,3',
             ],
-
             'unit_price' => [
                 'nullable',
                 'numeric',
                 'min:0',
                 'decimal:0,4',
             ],
-
             'price_updated_at' => [
                 'nullable',
                 'date',
@@ -123,6 +165,8 @@ class IngredientController extends Controller
         Request $request,
         Ingredient $ingredient
     ): RedirectResponse {
+        $this->normalizeNameInput($request);
+
         $validated = $request->validate([
             'supplier_code' => [
                 'nullable',
@@ -131,41 +175,35 @@ class IngredientController extends Controller
                 Rule::unique('ingredients', 'supplier_code')
                     ->ignore($ingredient->id),
             ],
-
             'name' => [
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('ingredients', 'name')
-                    ->ignore($ingredient->id),
+                $this->normalizedNameUniqueRule($ingredient),
             ],
-
             'base_unit' => [
                 'required',
                 Rule::in(['g', 'ml', 'pcs']),
             ],
-
             'minimum_stock' => [
                 'required',
                 'numeric',
                 'min:0',
                 'decimal:0,3',
             ],
-
             'unit_price' => [
                 'nullable',
                 'numeric',
                 'min:0',
                 'decimal:0,4',
             ],
-
             'price_updated_at' => [
                 'nullable',
                 'date',
             ],
         ]);
 
-        // current_stock tidak diubah dari form edit.
+        // Stok saat ini tidak diubah dari form edit.
         $ingredient->update($validated);
 
         return redirect()
