@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Laporan Penjualan')
+@section('title', 'Laporan Penjualan per Menu')
 
 @section('content')
 
@@ -14,98 +14,124 @@
         </h1>
 
         <p class="mt-1 text-sm text-stone-500">
-            Rekapitulasi jumlah menu terjual dan total penjualan berdasarkan periode.
+            Lihat jumlah menu terjual dan pendapatan berdasarkan menu dan periode.
         </p>
     </div>
 
-
     {{-- NAVIGASI LAPORAN --}}
     <div class="flex flex-wrap gap-2">
+
         <a
             href="{{ route('reports.sales.index') }}"
-            class="rounded-lg bg-[#6b422b] px-4 py-2 text-sm font-semibold text-white"
-        >
+            class="rounded-lg bg-[#6b422b] px-4 py-2 text-sm font-semibold text-white">
             Penjualan per Menu
         </a>
 
         <a
             href="{{ route('reports.low-stock.index') }}"
-            class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
-        >
+            class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100">
             Bahan Menipis
         </a>
 
-            <a
-                href="{{ route('reports.margin.index') }}"
-                class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100"
-            >
-                Margin per Menu
-            </a>
+        <a
+            href="{{ route('reports.margin.index') }}"
+            class="rounded-lg border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+            Margin per Menu
+        </a>
+
     </div>
 
-    {{-- FILTER PERIODE --}}
+    {{-- FILTER LAPORAN --}}
     <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
 
         <h2 class="mb-4 font-semibold text-stone-800">
-            Filter Periode
+            Filter Laporan
         </h2>
 
         <form
             action="{{ route('reports.sales.index') }}"
             method="GET"
-            class="flex flex-wrap items-end gap-4"
-        >
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 items-end">
 
+            {{-- PILIH MENU --}}
+            <div>
+                <label
+                    for="menu_id"
+                    class="mb-2 block text-sm font-medium text-stone-700">
+                    Pilih Menu
+                </label>
+
+                <select
+                    name="menu_id"
+                    id="menu_id"
+                    class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm">
+
+                    <option value="">Semua Menu</option>
+
+                    @foreach($menus as $menu)
+                        <option
+                            value="{{ $menu->id }}"
+                            @selected((string) ($selectedMenuId ?? '') === (string) $menu->id)>
+
+                            {{ $menu->code }} - {{ $menu->name }}
+
+                        </option>
+                    @endforeach
+
+                </select>
+            </div>
+
+            {{-- TANGGAL AWAL --}}
             <div>
                 <label
                     for="start_date"
-                    class="mb-2 block text-sm font-medium text-stone-700"
-                >
+                    class="mb-2 block text-sm font-medium text-stone-700">
                     Tanggal Awal
                 </label>
 
                 <input
                     type="date"
-                    id="start_date"
                     name="start_date"
+                    id="start_date"
                     value="{{ $startDate }}"
                     required
-                    class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-                >
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm">
             </div>
 
+            {{-- TANGGAL AKHIR --}}
             <div>
                 <label
                     for="end_date"
-                    class="mb-2 block text-sm font-medium text-stone-700"
-                >
+                    class="mb-2 block text-sm font-medium text-stone-700">
                     Tanggal Akhir
                 </label>
 
                 <input
                     type="date"
-                    id="end_date"
                     name="end_date"
+                    id="end_date"
                     value="{{ $endDate }}"
-                    required
                     min="{{ $startDate }}"
-                    class="rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-                >
+                    required
+                    class="w-full rounded-lg border border-stone-300 px-3 py-2.5 text-sm">
             </div>
 
-            <button
-                type="submit"
-                class="rounded-lg bg-[#6b422b] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#54321f]"
-            >
-                Tampilkan Laporan
-            </button>
+            {{-- TOMBOL --}}
+            <div class="flex gap-2">
 
-            <a
-                href="{{ route('reports.sales.index') }}"
-                class="rounded-lg border border-stone-300 px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100"
-            >
-                Reset
-            </a>
+                <button
+                    type="submit"
+                    class="flex-1 rounded-lg bg-[#6b422b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#54321f]">
+                    Tampilkan
+                </button>
+
+                <a
+                    href="{{ route('reports.sales.index') }}"
+                    class="rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-100">
+                    Reset
+                </a>
+
+            </div>
 
         </form>
 
@@ -119,30 +145,59 @@
 
     </div>
 
+    {{-- INFORMASI FILTER --}}
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+
+        <p class="text-sm text-amber-900">
+            @if($selectedMenu)
+                Menampilkan laporan khusus:
+
+                <strong>
+                    {{ $selectedMenu->code }} - {{ $selectedMenu->name }}
+                </strong>
+            @else
+                Menampilkan laporan seluruh menu.
+            @endif
+        </p>
+
+        <p class="mt-1 text-xs text-amber-800">
+            Periode:
+            {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }}
+            sampai
+            {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }}
+        </p>
+
+    </div>
+
     {{-- RINGKASAN --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+
             <p class="text-sm text-stone-500">
-                Total Menu Terjual
+                {{ $selectedMenu ? 'Total Terjual' : 'Total Seluruh Menu Terjual' }}
             </p>
 
             <p class="mt-2 text-2xl font-bold text-stone-800">
                 {{ number_format($totalQuantity, 0, ',', '.') }}
+
                 <span class="text-sm font-normal text-stone-500">
                     porsi
                 </span>
             </p>
+
         </div>
 
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+
             <p class="text-sm text-stone-500">
-                Total Penjualan
+                {{ $selectedMenu ? 'Total Pendapatan Menu' : 'Total Seluruh Penjualan' }}
             </p>
 
             <p class="mt-2 text-2xl font-bold text-[#8b572a]">
                 Rp{{ number_format($totalSales, 0, ',', '.') }}
             </p>
+
         </div>
 
     </div>
@@ -157,10 +212,11 @@
             </h2>
 
             <p class="mt-1 text-sm text-stone-500">
-                Periode
-                {{ \Carbon\Carbon::parse($startDate)->format('d/m/Y') }}
-                sampai
-                {{ \Carbon\Carbon::parse($endDate)->format('d/m/Y') }}
+                @if($selectedMenu)
+                    Data penjualan {{ $selectedMenu->name }}
+                @else
+                    Data penjualan seluruh menu
+                @endif
             </p>
 
         </div>
@@ -170,27 +226,15 @@
             <table class="w-full text-left text-sm">
 
                 <thead class="bg-stone-50 text-stone-600">
+
                     <tr>
-                        <th class="px-5 py-4 font-semibold">
-                            No.
-                        </th>
-
-                        <th class="px-5 py-4 font-semibold">
-                            Kode Menu
-                        </th>
-
-                        <th class="px-5 py-4 font-semibold">
-                            Nama Menu
-                        </th>
-
-                        <th class="px-5 py-4 text-center font-semibold">
-                            Jumlah Terjual
-                        </th>
-
-                        <th class="px-5 py-4 text-right font-semibold">
-                            Total Penjualan
-                        </th>
+                        <th class="px-5 py-4 font-semibold">No.</th>
+                        <th class="px-5 py-4 font-semibold">Kode Menu</th>
+                        <th class="px-5 py-4 font-semibold">Nama Menu</th>
+                        <th class="px-5 py-4 text-center font-semibold">Jumlah Terjual</th>
+                        <th class="px-5 py-4 text-right font-semibold">Total Penjualan</th>
                     </tr>
+
                 </thead>
 
                 <tbody class="divide-y divide-stone-100">
@@ -213,6 +257,7 @@
 
                             <td class="px-5 py-4 text-center text-stone-700">
                                 {{ number_format($item->total_quantity, 0, ',', '.') }}
+                                porsi
                             </td>
 
                             <td class="px-5 py-4 text-right font-semibold text-stone-800">
@@ -226,9 +271,14 @@
                         <tr>
                             <td
                                 colspan="5"
-                                class="px-5 py-12 text-center text-stone-500"
-                            >
-                                Tidak ada penjualan pada periode ini.
+                                class="px-5 py-12 text-center text-stone-500">
+
+                                @if($selectedMenu)
+                                    Belum ada penjualan untuk menu ini pada periode yang dipilih.
+                                @else
+                                    Tidak ada penjualan pada periode ini.
+                                @endif
+
                             </td>
                         </tr>
 
@@ -237,26 +287,30 @@
                 </tbody>
 
                 @if ($sales->isNotEmpty())
+
                     <tfoot class="border-t-2 border-stone-200 bg-stone-50">
 
                         <tr>
+
                             <td
                                 colspan="3"
-                                class="px-5 py-4 font-bold text-stone-800"
-                            >
+                                class="px-5 py-4 font-bold text-stone-800">
                                 Total
                             </td>
 
                             <td class="px-5 py-4 text-center font-bold text-stone-800">
                                 {{ number_format($totalQuantity, 0, ',', '.') }}
+                                porsi
                             </td>
 
                             <td class="px-5 py-4 text-right font-bold text-[#8b572a]">
                                 Rp{{ number_format($totalSales, 0, ',', '.') }}
                             </td>
+
                         </tr>
 
                     </tfoot>
+
                 @endif
 
             </table>
