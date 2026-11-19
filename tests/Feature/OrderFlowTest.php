@@ -10,6 +10,7 @@ use App\Models\RecipeDetail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class OrderFlowTest extends TestCase
@@ -18,6 +19,9 @@ class OrderFlowTest extends TestCase
 
     private ?int $categoryId = null;
 
+    /**
+     * Membuat akun Kasir untuk pengujian.
+     */
     private function cashier(): User
     {
         return User::create([
@@ -30,21 +34,26 @@ class OrderFlowTest extends TestCase
         ]);
     }
 
+    /**
+     * Membuat kategori menu pengujian.
+     */
     private function categoryId(): int
     {
         if ($this->categoryId === null) {
-            $this->categoryId = DB::table('menu_categories')
-                ->insertGetId([
-                    'code' => 'CAT-TEST',
-                    'name' => 'Kategori Pengujian',
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+            $this->categoryId = DB::table('menu_categories')->insertGetId([
+                'code' => 'CAT-TEST',
+                'name' => 'Kategori Pengujian',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
 
         return $this->categoryId;
     }
 
+    /**
+     * Membuat bahan pengujian.
+     */
     private function ingredient(
         string $name,
         string $unit,
@@ -60,6 +69,9 @@ class OrderFlowTest extends TestCase
         ]);
     }
 
+    /**
+     * Membuat menu pengujian.
+     */
     private function menu(
         string $code,
         string $name,
@@ -74,6 +86,12 @@ class OrderFlowTest extends TestCase
         ]);
     }
 
+    /**
+     * Membuat resep dengan beberapa bahan.
+     *
+     * Format detail:
+     * [[$ingredient, $quantity], ...]
+     */
     private function recipe(Menu $menu, array $details): void
     {
         $recipe = Recipe::create([
@@ -89,15 +107,15 @@ class OrderFlowTest extends TestCase
         }
     }
 
-    private function submitOrder(User $cashier, array $items)
+    /**
+     * Mengirim pesanan melalui endpoint Kasir.
+     */
+    private function submitOrder(User $cashier, array $items): TestResponse
     {
-        return $this->actingAs($cashier)->post(
-            route('orders.store'),
-            [
-                'payment_method' => 'tunai',
-                'items' => $items,
-            ]
-        );
+        return $this->actingAs($cashier)->post(route('orders.store'), [
+            'payment_method' => 'tunai',
+            'items' => $items,
+        ]);
     }
 
     /**
@@ -124,7 +142,7 @@ class OrderFlowTest extends TestCase
             [$milk, 100],
         ]);
 
-        // 2 Latte + 3 Mocha.
+        // Pesan 2 Latte dan 3 Mocha.
         $response = $this->submitOrder($cashier, [
             ['menu_id' => $latte->id, 'quantity' => 2],
             ['menu_id' => $mocha->id, 'quantity' => 3],
@@ -153,12 +171,13 @@ class OrderFlowTest extends TestCase
     /**
      * BUTIR 4:
      * Pesanan ditolak jika stok bahan gabungan tidak cukup.
-     * Tidak boleh ada stok yang berkurang.
+     * Stok tidak boleh berkurang.
      */
     public function test_order_is_rejected_when_combined_stock_is_insufficient(): void
     {
         $cashier = $this->cashier();
 
+        // Kebutuhan kopi 350 g, sedangkan stok hanya 349.999 g.
         $coffee = $this->ingredient('Kopi Uji', 'g', 349.999, 200);
         $milk = $this->ingredient('Susu Uji', 'ml', 2000, 20);
 
@@ -198,11 +217,9 @@ class OrderFlowTest extends TestCase
         );
     }
 
-
     /**
      * BUTIR 5:
-     * Menu otomatis ditampilkan Habis jika stok tidak cukup
-     * untuk membuat satu porsi.
+     * Menu ditampilkan Habis jika stok tidak cukup untuk satu porsi.
      */
     public function test_order_form_marks_menu_habis_when_stock_is_insufficient(): void
     {
@@ -215,11 +232,7 @@ class OrderFlowTest extends TestCase
             20
         );
 
-        $menu = $this->menu(
-            'TEST-003',
-            'Menu Habis Uji',
-            25000
-        );
+        $menu = $this->menu('TEST-003', 'Menu Habis Uji', 25000);
 
         // Satu porsi membutuhkan 10 ml.
         $this->recipe($menu, [
@@ -238,35 +251,20 @@ class OrderFlowTest extends TestCase
 
     /**
      * Menu nonaktif dan menu tanpa resep tidak ditampilkan
-     * dalam pilihan transaksi baru.
+     * pada pilihan transaksi baru.
      */
     public function test_order_form_excludes_inactive_menu_and_menu_without_recipe(): void
     {
         $cashier = $this->cashier();
 
-        $ingredient = $this->ingredient(
-            'Bahan Menu Uji',
-            'g',
-            100,
-            100
-        );
+        $ingredient = $this->ingredient('Bahan Menu Uji', 'g', 100, 100);
 
-        $activeMenu = $this->menu(
-            'TEST-004',
-            'Menu Aktif Uji',
-            20000
-        );
-
+        $activeMenu = $this->menu('TEST-004', 'Menu Aktif Uji', 20000);
         $this->recipe($activeMenu, [
             [$ingredient, 10],
         ]);
 
-        $inactiveMenu = $this->menu(
-            'TEST-005',
-            'Menu Nonaktif Uji',
-            22000
-        );
-
+        $inactiveMenu = $this->menu('TEST-005', 'Menu Nonaktif Uji', 22000);
         $inactiveMenu->update([
             'is_active' => false,
         ]);
@@ -276,11 +274,7 @@ class OrderFlowTest extends TestCase
         ]);
 
         // Menu aktif tetapi belum mempunyai resep.
-        $this->menu(
-            'TEST-006',
-            'Menu Tanpa Resep Uji',
-            18000
-        );
+        $this->menu('TEST-006', 'Menu Tanpa Resep Uji', 18000);
 
         $response = $this->actingAs($cashier)
             ->get(route('orders.create'));
@@ -292,8 +286,7 @@ class OrderFlowTest extends TestCase
     }
 
     /**
-     * Menu nonaktif tetap harus ditolak
-     * meskipun dikirim melalui request langsung.
+     * Menu nonaktif harus ditolak meskipun request dikirim langsung.
      */
     public function test_inactive_menu_cannot_be_ordered_directly(): void
     {
@@ -306,12 +299,7 @@ class OrderFlowTest extends TestCase
             100
         );
 
-        $menu = $this->menu(
-            'TEST-007',
-            'Menu Nonaktif Uji',
-            20000
-        );
-
+        $menu = $this->menu('TEST-007', 'Menu Nonaktif Uji', 20000);
         $menu->update([
             'is_active' => false,
         ]);
@@ -321,10 +309,7 @@ class OrderFlowTest extends TestCase
         ]);
 
         $response = $this->submitOrder($cashier, [
-            [
-                'menu_id' => $menu->id,
-                'quantity' => 1,
-            ],
+            ['menu_id' => $menu->id, 'quantity' => 1],
         ]);
 
         $response->assertSessionHasErrors('items');
@@ -339,24 +324,16 @@ class OrderFlowTest extends TestCase
     }
 
     /**
-     * Menu tanpa resep harus ditolak
-     * meskipun dikirim melalui request langsung.
+     * Menu tanpa resep harus ditolak meskipun request dikirim langsung.
      */
     public function test_menu_without_recipe_cannot_be_ordered_directly(): void
     {
         $cashier = $this->cashier();
 
-        $menu = $this->menu(
-            'TEST-008',
-            'Menu Tanpa Resep Uji',
-            20000
-        );
+        $menu = $this->menu('TEST-008', 'Menu Tanpa Resep Uji', 20000);
 
         $response = $this->submitOrder($cashier, [
-            [
-                'menu_id' => $menu->id,
-                'quantity' => 1,
-            ],
+            ['menu_id' => $menu->id, 'quantity' => 1],
         ]);
 
         $response->assertSessionHasErrors('items');
@@ -364,7 +341,6 @@ class OrderFlowTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
         $this->assertDatabaseCount('recipes', 0);
     }
-
 
     /**
      * BUTIR 6:
@@ -499,5 +475,182 @@ class OrderFlowTest extends TestCase
             'order_id' => $order->id,
             'unit_price_at_order' => 50000,
         ]);
+    }
+
+    /**
+     * BUTIR 6:
+     * Status pesanan dapat berubah secara berurutan:
+     * Baru -> Diproses -> Selesai.
+     */
+    public function test_order_status_follows_allowed_sequence(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient('Kopi Status Uji', 'g', 500, 200);
+        $menu = $this->menu('TEST-009', 'Menu Status Uji', 30000);
+
+        $this->recipe($menu, [
+            [$ingredient, 100],
+        ]);
+
+        $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $order = Order::firstOrFail();
+
+        // Baru -> Diproses.
+        $response = $this->actingAs($cashier)->patch(
+            route('orders.status', $order),
+            ['status' => 'diproses']
+        );
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'diproses',
+        ]);
+
+        // Diproses -> Selesai.
+        $response = $this->patch(
+            route('orders.status', $order),
+            ['status' => 'selesai']
+        );
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'selesai',
+        ]);
+    }
+
+    /**
+     * BUTIR 6:
+     * Status Baru tidak boleh langsung menjadi Selesai.
+     */
+    public function test_order_cannot_skip_processing_status(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient('Kopi Skip Uji', 'g', 500, 200);
+        $menu = $this->menu('TEST-010', 'Menu Skip Uji', 30000);
+
+        $this->recipe($menu, [
+            [$ingredient, 100],
+        ]);
+
+        $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $order = Order::firstOrFail();
+
+        $response = $this->actingAs($cashier)->patch(
+            route('orders.status', $order),
+            ['status' => 'selesai']
+        );
+
+        $response->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'baru',
+        ]);
+    }
+
+    /**
+     * BUTIR 6:
+     * Status pesanan tidak boleh kembali ke status sebelumnya.
+     */
+    public function test_order_status_cannot_move_backwards(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient('Kopi Mundur Uji', 'g', 500, 200);
+        $menu = $this->menu('TEST-011', 'Menu Mundur Uji', 30000);
+
+        $this->recipe($menu, [
+            [$ingredient, 100],
+        ]);
+
+        $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $order = Order::firstOrFail();
+
+        // Pindahkan dahulu ke Diproses.
+        $this->actingAs($cashier)->patch(
+            route('orders.status', $order),
+            ['status' => 'diproses']
+        )->assertRedirect();
+
+        // Coba mengembalikan status ke Baru.
+        $response = $this->patch(
+            route('orders.status', $order),
+            ['status' => 'baru']
+        );
+
+        $response->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'diproses',
+        ]);
+    }
+
+    /**
+     * BUTIR 6:
+     * Pesanan yang sudah Diproses tidak boleh dibatalkan,
+     * dan stok tidak boleh dikembalikan.
+     */
+    public function test_processed_order_cannot_be_cancelled(): void
+    {
+        $cashier = $this->cashier();
+
+        $ingredient = $this->ingredient('Kopi Batal Uji', 'g', 500, 200);
+        $menu = $this->menu('TEST-012', 'Menu Batal Uji', 30000);
+
+        $this->recipe($menu, [
+            [$ingredient, 100],
+        ]);
+
+        $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $order = Order::firstOrFail();
+
+        // Stok berkurang dari 500 g menjadi 400 g.
+        $this->assertEqualsWithDelta(
+            400,
+            (float) $ingredient->fresh()->current_stock,
+            0.001
+        );
+
+        // Ubah status menjadi Diproses.
+        $this->actingAs($cashier)->patch(
+            route('orders.status', $order),
+            ['status' => 'diproses']
+        )->assertRedirect();
+
+        // Pembatalan harus ditolak.
+        $response = $this->post(route('orders.cancel', $order));
+
+        $response->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'diproses',
+        ]);
+
+        // Stok tetap 400 g dan tidak dikembalikan.
+        $this->assertEqualsWithDelta(
+            400,
+            (float) $ingredient->fresh()->current_stock,
+            0.001
+        );
     }
 }
