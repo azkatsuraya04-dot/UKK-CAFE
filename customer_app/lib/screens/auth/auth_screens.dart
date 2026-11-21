@@ -1051,12 +1051,15 @@ class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
 
 class CustomerChangePasswordScreen extends StatefulWidget {
   final Customer customer;
-  final String currentPassword;
+
+  // Null berarti pelanggan membuka fitur ganti password secara mandiri.
+  // Terisi berarti pelanggan sedang mengganti password sementara.
+  final String? currentPassword;
 
   const CustomerChangePasswordScreen({
     super.key,
     required this.customer,
-    required this.currentPassword,
+    this.currentPassword,
   });
 
   @override
@@ -1068,15 +1071,21 @@ class _CustomerChangePasswordScreenState
     extends State<CustomerChangePasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  final _currentPasswordController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmationController = TextEditingController();
 
+  bool _obscureCurrentPassword = true;
   bool _obscurePassword = true;
   bool _obscureConfirmation = true;
   bool _loading = false;
 
+  // Membedakan halaman wajib ganti password dan pengaturan akun biasa.
+  bool get _isForcedChange => widget.currentPassword != null;
+
   @override
   void dispose() {
+    _currentPasswordController.dispose();
     _passwordController.dispose();
     _confirmationController.dispose();
     super.dispose();
@@ -1089,36 +1098,77 @@ class _CustomerChangePasswordScreenState
 
     setState(() => _loading = true);
 
+    // Ambil password dari login atau dari input pelanggan.
+    final currentPassword =
+        widget.currentPassword ?? _currentPasswordController.text;
+
     try {
       await customerApi.changePassword(
-        currentPassword: widget.currentPassword,
+        currentPassword: currentPassword,
         newPassword: _passwordController.text,
         passwordConfirmation: _confirmationController.text,
       );
 
       if (!mounted) return;
 
-      final updatedCustomer = Customer(
-        id: widget.customer.id,
-        name: widget.customer.name,
-        phone: widget.customer.phone,
-        role: widget.customer.role,
-        mustChangePassword: false,
-      );
+      if (_isForcedChange) {
+        // Setelah password sementara diganti, pelanggan diarahkan ke beranda.
+        final updatedCustomer = Customer(
+          id: widget.customer.id,
+          name: widget.customer.name,
+          phone: widget.customer.phone,
+          role: widget.customer.role,
+          mustChangePassword: false,
+        );
 
-      showAuthMessage(context, 'Password berhasil diperbarui.', success: true);
+        showAuthMessage(
+          context,
+          'Password berhasil diperbarui.',
+          success: true,
+        );
 
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => CustomerHomeScreen(customer: updatedCustomer),
-        ),
-      );
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => CustomerHomeScreen(
+              customer: updatedCustomer,
+            ),
+          ),
+        );
+      } else {
+        // Untuk perubahan mandiri, kembali ke beranda tanpa logout.
+        final messenger = ScaffoldMessenger.of(context);
+
+        Navigator.of(context).pop();
+
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Password berhasil diperbarui.'),
+            backgroundColor: AuthColors.berry,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
-      showAuthMessage(context, e.message);
+
+      // Utamakan pesan validasi dari server jika tersedia.
+      var message = e.message;
+
+      for (final errors in e.errors.values) {
+        if (errors.isNotEmpty) {
+          message = errors.first;
+          break;
+        }
+      }
+
+      showAuthMessage(context, message);
     } catch (_) {
       if (!mounted) return;
-      showAuthMessage(context, 'Terjadi kesalahan. Coba kembali.');
+
+      showAuthMessage(
+        context,
+        'Terjadi kesalahan. Silakan coba kembali.',
+      );
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -1135,24 +1185,30 @@ class _CustomerChangePasswordScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Center(child: AuthBrand()),
-            const SizedBox(height: 38),
+            const SizedBox(height: 35),
 
-            const AuthTitle(
-              title: 'Ganti password',
-              subtitle: 'Untuk keamanan akun, buat password baru sebelum melanjutkan.',
+            AuthTitle(
+              title: _isForcedChange
+                  ? 'Ganti password'
+                  : 'Ubah password',
+              subtitle: _isForcedChange
+                  ? 'Buat password baru sebelum melanjutkan ke aplikasi.'
+                  : 'Perbarui password akunmu untuk menjaga keamanan.',
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
                 color: AuthColors.blush.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                'Halo, ${widget.customer.name}. '
-                'Kamu perlu mengganti password sementara terlebih dahulu.',
+                _isForcedChange
+                    ? 'Halo, ${widget.customer.name}. Kamu perlu mengganti password sementara terlebih dahulu.'
+                    : 'Halo, ${widget.customer.name}. Masukkan password saat ini untuk mengubah password akun.',
                 style: const TextStyle(
                   color: AuthColors.berry,
                   fontSize: 12,
@@ -1167,12 +1223,47 @@ class _CustomerChangePasswordScreenState
               key: _formKey,
               autovalidateMode: AutovalidateMode.onUserInteraction,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Mode mandiri wajib memverifikasi password saat ini.
+                  if (!_isForcedChange) ...[
+                    AuthTextField(
+                      label: 'Password saat ini',
+                      hint: 'Masukkan password saat ini',
+                      controller: _currentPasswordController,
+                      obscureText: _obscureCurrentPassword,
+                      textInputAction: TextInputAction.next,
+                      prefixIcon: Icons.lock_outline,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _obscureCurrentPassword =
+                                !_obscureCurrentPassword;
+                          });
+                        },
+                        icon: Icon(
+                          _obscureCurrentPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Password saat ini wajib diisi.';
+                        }
+
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 19),
+                  ],
+
                   AuthTextField(
                     label: 'Password baru',
                     hint: 'Masukkan password baru',
                     controller: _passwordController,
                     obscureText: _obscurePassword,
+                    prefixIcon: Icons.lock_outline,
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
@@ -1199,8 +1290,9 @@ class _CustomerChangePasswordScreenState
                     onChanged: (_) => setState(() {}),
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 13),
 
+                  // Petunjuk aturan password diperbarui secara langsung.
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
@@ -1212,6 +1304,15 @@ class _CustomerChangePasswordScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const Text(
+                          'Ketentuan password',
+                          style: TextStyle(
+                            color: AuthColors.berry,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 11),
                         PasswordRequirement(
                           label: 'Minimal 8 karakter',
                           fulfilled: PasswordRules.minLength(
@@ -1220,14 +1321,14 @@ class _CustomerChangePasswordScreenState
                         ),
                         const SizedBox(height: 8),
                         PasswordRequirement(
-                          label: 'Minimal 1 huruf besar',
+                          label: 'Minimal 1 huruf besar (A–Z)',
                           fulfilled: PasswordRules.hasUppercase(
                             _passwordController.text,
                           ),
                         ),
                         const SizedBox(height: 8),
                         PasswordRequirement(
-                          label: 'Minimal 1 angka',
+                          label: 'Minimal 1 angka (0–9)',
                           fulfilled: PasswordRules.hasNumber(
                             _passwordController.text,
                           ),
@@ -1236,7 +1337,7 @@ class _CustomerChangePasswordScreenState
                     ),
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 19),
 
                   AuthTextField(
                     label: 'Konfirmasi password baru',
@@ -1244,10 +1345,12 @@ class _CustomerChangePasswordScreenState
                     controller: _confirmationController,
                     obscureText: _obscureConfirmation,
                     textInputAction: TextInputAction.done,
+                    prefixIcon: Icons.lock_outline,
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
-                          _obscureConfirmation = !_obscureConfirmation;
+                          _obscureConfirmation =
+                              !_obscureConfirmation;
                         });
                       },
                       icon: Icon(
@@ -1267,16 +1370,33 @@ class _CustomerChangePasswordScreenState
 
                       return null;
                     },
-                    onChanged: (_) => setState(() {}),
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 25),
 
                   AuthButton(
                     label: 'Simpan password baru',
                     loading: _loading,
                     onPressed: _submit,
                   ),
+
+                  if (!_isForcedChange) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: _loading
+                            ? null
+                            : () => Navigator.pop(context),
+                        child: const Text(
+                          'Batal',
+                          style: TextStyle(
+                            color: AuthColors.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -1286,6 +1406,7 @@ class _CustomerChangePasswordScreenState
     );
   }
 }
+
 
 // ============================================================
 // BERANDA DAN KATALOG MENU PELANGGAN
@@ -1301,6 +1422,16 @@ class CustomerHomeScreen extends StatefulWidget {
 }
 
 class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
+  // Membuka halaman pengaturan password untuk pelanggan yang sudah login.
+Future<void> _openPasswordChange() async {
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => CustomerChangePasswordScreen(
+        customer: widget.customer,
+      ),
+    ),
+  );
+}
   // Data menu diambil langsung dari REST API Laravel.
   List<Map<String, dynamic>> _menus = [];
 
@@ -1724,6 +1855,26 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ),
 
             const SizedBox(height: 25),
+
+            const SizedBox(height: 10),
+
+            // Akses pelanggan untuk mengubah password akun secara mandiri.
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _openPasswordChange,
+                icon: const Icon(Icons.lock_outline),
+                label: const Text('Ganti password'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AuthColors.berry,
+                  side: const BorderSide(color: AuthColors.border),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
 
             // Judul katalog dan jumlah menu dari server.
             Row(
