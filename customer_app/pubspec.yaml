@@ -1,0 +1,40 @@
+
+name: customer
+description: "Aplikasi pelanggan Kedai Kopi Senja."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
+
+# Konfigurasi Native Splash Screen.
+flutter_native_splash:
+  color: "#FFF8F6"
+  image: assets/images/kedai_splash_logo.png
+  android: true
+  ios: false
+  web: false
+
+  android_12:
+    color: "#FFF8F6"
+    image: assets/images/kedai_splash_logo.png
+    icon_background_color: "#FFF8F6"
+
+# Konfigurasi Flutter.
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/kedai_splash_logo.png
