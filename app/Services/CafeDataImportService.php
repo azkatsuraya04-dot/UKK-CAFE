@@ -518,6 +518,7 @@ class CafeDataImportService
         }
 
         $seenDetails = [];
+        $menuCompleteness = [];
 
         foreach ($rows as $item) {
             $row = $item['data'];
@@ -528,6 +529,11 @@ class CafeDataImportService
             $ingredientName = $this->cleanName($row['nama_bahan'] ?? '');
             $quantity = $this->positiveNumber($row['takaran'] ?? null);
             $unit = $this->unitInfo((string) ($row['satuan'] ?? ''));
+            $menuForRow = $menuMap[$menuCode] ?? null;
+
+            if ($menuForRow) {
+                $menuCompleteness[$menuForRow->id] ??= true;
+            }
 
             if (
                 $menuCode === '' ||
@@ -535,6 +541,10 @@ class CafeDataImportService
                 $quantity === null ||
                 ! $unit
             ) {
+                if ($menuForRow) {
+                    $menuCompleteness[$menuForRow->id] = false;
+                }
+
                 $this->summary['recipe_rows_skipped']++;
 
                 $this->addReport(
@@ -547,7 +557,7 @@ class CafeDataImportService
                 continue;
             }
 
-            $menu = $menuMap[$menuCode] ?? null;
+            $menu = $menuForRow;
 
             if (! $menu) {
                 $this->summary['recipe_rows_skipped']++;
@@ -573,6 +583,7 @@ class CafeDataImportService
             $ingredient = $ingredientMap[$this->nameKey($ingredientName)] ?? null;
 
             if (! $ingredient) {
+                $menuCompleteness[$menu->id] = false;
                 $this->summary['recipe_rows_skipped']++;
 
                 $this->addReport(
@@ -586,6 +597,7 @@ class CafeDataImportService
             }
 
             if ($ingredient->base_unit !== $unit['base']) {
+                $menuCompleteness[$menu->id] = false;
                 $this->summary['recipe_rows_skipped']++;
 
                 $this->addReport(
@@ -676,6 +688,7 @@ class CafeDataImportService
                     );
                 }
             } catch (Throwable $e) {
+                $menuCompleteness[$menu->id] = false;
                 $this->summary['recipe_rows_skipped']++;
 
                 $this->addReport(
@@ -686,6 +699,15 @@ class CafeDataImportService
                 );
             }
         }
+
+        foreach ($menuCompleteness as $menuId => $isComplete) {
+            DB::table('recipes')
+                ->where('menu_id', $menuId)
+                ->update([
+                    'is_complete' => $isComplete,
+                    'updated_at' => now(),
+                ]);
+        }
     }
 
     private function checkMenusWithoutRecipe(): void
@@ -693,8 +715,12 @@ class CafeDataImportService
         $this->summary['menus_without_valid_recipe'] = DB::table('menus')
             ->leftJoin('recipes', 'menus.id', '=', 'recipes.menu_id')
             ->leftJoin('recipe_details', 'recipes.id', '=', 'recipe_details.recipe_id')
-            ->whereNull('recipe_details.id')
-            ->count();
+            ->where(function ($query) {
+                $query->whereNull('recipe_details.id')
+                    ->orWhere('recipes.is_complete', false);
+            })
+            ->distinct()
+            ->count('menus.id');
     }
 
     private function writeReport(): string

@@ -14,7 +14,7 @@ class MenuController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Menu::with('category')
+        $query = Menu::with(['category', 'recipe'])
             ->withCount('recipe');
 
         // Pencarian berdasarkan kode atau nama menu.

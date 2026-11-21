@@ -113,7 +113,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[850px] text-left text-sm">
+            <table class="w-full min-w-[1100px] text-left text-sm">
 
                 <thead class="bg-stone-50 text-xs uppercase text-stone-500">
                     <tr>
@@ -124,6 +124,7 @@
                         <th class="px-5 py-4">Jumlah Menu</th>
                         <th class="px-5 py-4">Total</th>
                         <th class="px-5 py-4">Status</th>
+                        <th class="px-5 py-4 text-center">Struk</th>
                         <th class="px-5 py-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -183,15 +184,58 @@
 
                             <td class="px-5 py-4 text-center">
                                 <a href="{{ route('orders.show', $order) }}"
-                                   class="inline-flex rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
+                                   class="inline-flex whitespace-nowrap rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-50">
                                     Lihat Struk
                                 </a>
+                            </td>
+
+                            <td class="px-5 py-4 text-center">
+                                <div class="flex flex-col items-center gap-2">
+                                    @if($order->status === 'baru')
+                                        <form action="{{ route('orders.status', $order) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="diproses">
+                                            <input type="hidden" name="return_to" value="queue">
+
+                                            <button type="submit"
+                                                class="inline-flex whitespace-nowrap rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-800">
+                                                Mulai Proses
+                                            </button>
+                                        </form>
+
+                                        <form action="{{ route('orders.cancel', $order) }}" method="POST"
+                                              onsubmit="return confirm('Batalkan pesanan ini? Stok bahan akan dikembalikan.');">
+                                            @csrf
+                                            <input type="hidden" name="return_to" value="queue">
+
+                                            <button type="submit"
+                                                class="inline-flex whitespace-nowrap rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700">
+                                                Batalkan Pesanan
+                                            </button>
+                                        </form>
+                                    @elseif($order->status === 'diproses')
+                                        <form action="{{ route('orders.status', $order) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="selesai">
+                                            <input type="hidden" name="return_to" value="queue">
+
+                                            <button type="submit"
+                                                class="inline-flex whitespace-nowrap rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-800">
+                                                Tandai Selesai
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-stone-400">-</span>
+                                    @endif
+                                </div>
                             </td>
 
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-12 text-center">
+                            <td colspan="9" class="px-5 py-12 text-center">
                                 <p class="font-medium text-stone-600">
                                     Belum ada transaksi.
                                 </p>

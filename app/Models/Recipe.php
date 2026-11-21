@@ -10,10 +10,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'menu_id',
+    'is_complete',
 ])]
 class Recipe extends Model
 {
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'is_complete' => 'boolean',
+        ];
+    }
 
     /**
      * Resep dimiliki oleh satu menu.

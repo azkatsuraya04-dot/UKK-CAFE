@@ -63,13 +63,15 @@ class OrderController extends Controller
         $menus = Menu::with([
             'recipe.recipeDetails.ingredient',
         ])
-            ->where('is_active', true)
-            ->whereHas('recipe.recipeDetails')
             ->orderBy('code')
             ->get();
 
         foreach ($menus as $menu) {
-            $details = $menu->recipe->recipeDetails;
+            // Semua menu tetap ditampilkan, termasuk yang belum dapat dipesan.
+            $details = $menu->recipe?->recipeDetails ?? collect();
+            $hasValidRecipe =
+                $details->isNotEmpty()
+                && (bool) ($menu->recipe?->is_complete ?? false);
 
             $requirements = $details->map(function ($detail) {
                 return [
@@ -82,15 +84,21 @@ class OrderController extends Controller
             })->values()->all();
 
             $menu->setAttribute('stock_requirements', $requirements);
+            $menu->setAttribute('has_valid_recipe', $hasValidRecipe);
 
-            // Menu habis jika stok salah satu bahannya
-            // tidak cukup untuk satu porsi.
-            $isSoldOut = collect($requirements)->contains(function ($item) {
-                return $item['available_stock']
-                    < $item['quantity_per_portion'];
-            });
+            // Menu Habis jika stok salah satu bahannya tidak cukup untuk 1 porsi.
+            // Menu tanpa resep diberi status Tidak tersedia, bukan Habis.
+            $isSoldOut = $hasValidRecipe
+                && collect($requirements)->contains(function ($item) {
+                    return $item['available_stock']
+                        < $item['quantity_per_portion'];
+                });
 
             $menu->setAttribute('is_sold_out', $isSoldOut);
+            $menu->setAttribute(
+                'is_orderable',
+                $menu->is_active && $hasValidRecipe && ! $isSoldOut
+            );
         }
 
         return view('orders.create', compact('menus'));
@@ -186,9 +194,13 @@ class OrderController extends Controller
 
                 $recipe = $menu->recipe;
 
-                if (! $recipe || $recipe->recipeDetails->isEmpty()) {
+                if (
+                    ! $recipe
+                    || ! $recipe->is_complete
+                    || $recipe->recipeDetails->isEmpty()
+                ) {
                     throw ValidationException::withMessages([
-                        'items' => "Menu {$menu->name} belum memiliki resep yang valid.",
+                        'items' => "Menu {$menu->name} belum memiliki resep lengkap dan valid.",
                     ]);
                 }
 
@@ -393,6 +405,11 @@ class OrderController extends Controller
                 'required',
                 Rule::in(['diproses', 'selesai']),
             ],
+            'return_to' => [
+                'sometimes',
+                'nullable',
+                Rule::in(['queue']),
+            ],
         ], [
             'status.required' => 'Status pesanan wajib diisi.',
             'status.in' => 'Status pesanan tidak valid.',
@@ -425,6 +442,12 @@ class OrderController extends Controller
                 : 'Pesanan berhasil diselesaikan.';
         });
 
+        if (($validated['return_to'] ?? null) === 'queue') {
+            return redirect()
+                ->route('orders.index', ['status' => 'antrian'])
+                ->with('status', $message);
+        }
+
         return redirect()
             ->route('orders.show', $order)
             ->with('status', $message);
@@ -433,8 +456,16 @@ class OrderController extends Controller
     /**
      * Membatalkan pesanan dan mengembalikan stok.
      */
-    public function cancel(Order $order): RedirectResponse
+    public function cancel(Request $request, Order $order): RedirectResponse
     {
+        $validated = $request->validate([
+            'return_to' => [
+                'sometimes',
+                'nullable',
+                Rule::in(['queue']),
+            ],
+        ]);
+
         DB::transaction(function () use ($order) {
             $lockedOrder = Order::query()
                 ->whereKey($order->id)
@@ -509,8 +540,17 @@ class OrderController extends Controller
             $lockedOrder->save();
         });
 
+        $message = 'Pesanan berhasil dibatalkan dan seluruh stok bahan telah dikembalikan.';
+
+        if (($validated['return_to'] ?? null) === 'queue') {
+            // Kembali ke daftar semua pesanan agar pesanan yang baru dibatalkan tetap terlihat.
+            return redirect()
+                ->route('orders.index')
+                ->with('status', $message);
+        }
+
         return redirect()
             ->route('orders.show', $order)
-            ->with('status', 'Pesanan berhasil dibatalkan dan seluruh stok bahan telah dikembalikan.');
+            ->with('status', $message);
     }
 }

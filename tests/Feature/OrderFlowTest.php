@@ -250,10 +250,9 @@ class OrderFlowTest extends TestCase
     }
 
     /**
-     * Menu nonaktif dan menu tanpa resep tidak ditampilkan
-     * pada pilihan transaksi baru.
+     * Semua menu tetap ditampilkan; menu nonaktif dan tanpa resep dinonaktifkan.
      */
-    public function test_order_form_excludes_inactive_menu_and_menu_without_recipe(): void
+    public function test_order_form_shows_but_disables_inactive_menu_and_menu_without_recipe(): void
     {
         $cashier = $this->cashier();
 
@@ -274,15 +273,45 @@ class OrderFlowTest extends TestCase
         ]);
 
         // Menu aktif tetapi belum mempunyai resep.
-        $this->menu('TEST-006', 'Menu Tanpa Resep Uji', 18000);
+        $menuWithoutRecipe = $this->menu('TEST-006', 'Menu Tanpa Resep Uji', 18000);
+
+        // Menu yang memiliki sebagian detail, tetapi impor resepnya tidak lengkap.
+        $menuWithIncompleteRecipe = $this->menu(
+            'TEST-009',
+            'Menu Resep Tidak Lengkap Uji',
+            19000
+        );
+        $incompleteRecipe = Recipe::create([
+            'menu_id' => $menuWithIncompleteRecipe->id,
+            'is_complete' => false,
+        ]);
+        RecipeDetail::create([
+            'recipe_id' => $incompleteRecipe->id,
+            'ingredient_id' => $ingredient->id,
+            'quantity' => 10,
+        ]);
 
         $response = $this->actingAs($cashier)
             ->get(route('orders.create'));
 
         $response->assertOk();
         $response->assertSee('Menu Aktif Uji');
-        $response->assertDontSee('Menu Nonaktif Uji');
-        $response->assertDontSee('Menu Tanpa Resep Uji');
+        $response->assertSee('Menu Nonaktif Uji');
+        $response->assertSee('Menu Tanpa Resep Uji');
+        $response->assertSee('Menu Resep Tidak Lengkap Uji');
+        $response->assertSee('(Tidak aktif)');
+        $response->assertSee('(Tidak tersedia)');
+        $response->assertSee('data-orderable="1"', false);
+        $response->assertSee('data-orderable="0"', false);
+
+        $html = $response->getContent();
+        $inactiveOptionPattern = '/<option\b(?=[^>]*value="' . $inactiveMenu->id . '")(?![^>]*data-orderable="1")(?=[^>]*disabled)[^>]*>/s';
+        $noRecipeOptionPattern = '/<option\b(?=[^>]*value="' . $menuWithoutRecipe->id . '")(?![^>]*data-orderable="1")(?=[^>]*disabled)[^>]*>/s';
+        $incompleteRecipeOptionPattern = '/<option\b(?=[^>]*value="' . $menuWithIncompleteRecipe->id . '")(?![^>]*data-orderable="1")(?=[^>]*disabled)[^>]*>/s';
+
+        $this->assertMatchesRegularExpression($inactiveOptionPattern, $html);
+        $this->assertMatchesRegularExpression($noRecipeOptionPattern, $html);
+        $this->assertMatchesRegularExpression($incompleteRecipeOptionPattern, $html);
     }
 
     /**
@@ -340,6 +369,36 @@ class OrderFlowTest extends TestCase
 
         $this->assertDatabaseCount('orders', 0);
         $this->assertDatabaseCount('recipes', 0);
+    }
+
+
+    /**
+     * Resep yang hanya terimpor sebagian tidak boleh dipesan langsung.
+     */
+    public function test_menu_with_incomplete_recipe_cannot_be_ordered_directly(): void
+    {
+        $cashier = $this->cashier();
+        $ingredient = $this->ingredient('Bahan Resep Parsial', 'ml', 500, 10);
+        $menu = $this->menu('TEST-010', 'Menu Resep Parsial Uji', 22000);
+
+        $recipe = Recipe::create([
+            'menu_id' => $menu->id,
+            'is_complete' => false,
+        ]);
+
+        RecipeDetail::create([
+            'recipe_id' => $recipe->id,
+            'ingredient_id' => $ingredient->id,
+            'quantity' => 100,
+        ]);
+
+        $response = $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $response->assertSessionHasErrors('items');
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertEqualsWithDelta(500, (float) $ingredient->fresh()->current_stock, 0.001);
     }
 
     /**
@@ -524,6 +583,166 @@ class OrderFlowTest extends TestCase
             'id' => $order->id,
             'status' => 'selesai',
         ]);
+    }
+
+    /**
+     * Halaman antrean menyediakan tindakan sesuai status pesanan.
+     */
+    public function test_cashier_queue_displays_the_next_status_action_for_active_orders(): void
+    {
+        $cashier = $this->cashier();
+        $customer = User::create([
+            'name' => 'Pelanggan Aplikasi Uji',
+            'username' => 'pelanggan-antrian-uji',
+            'phone' => '081234567890',
+            'email' => null,
+            'password' => 'Password123',
+            'role' => 'pelanggan',
+            'must_change_password' => false,
+        ]);
+
+        $newOrder = Order::create([
+            'user_id' => $customer->id,
+            'order_date' => now(),
+            'table_number' => 1,
+            'payment_method' => 'tunai',
+            'status' => 'baru',
+            'subtotal' => 30000,
+            'service_charge' => 1500,
+            'tax' => 3150,
+            'total' => 34650,
+        ]);
+
+        $processingOrder = Order::create([
+            'user_id' => $cashier->id,
+            'order_date' => now()->subMinute(),
+            'table_number' => 2,
+            'payment_method' => 'qris',
+            'status' => 'diproses',
+            'subtotal' => 25000,
+            'service_charge' => 1250,
+            'tax' => 2625,
+            'total' => 28875,
+        ]);
+
+        $response = $this->actingAs($cashier)
+            ->get(route('orders.index', ['status' => 'antrian']));
+
+        $response->assertOk();
+        $response->assertSee('Mulai Proses');
+        $response->assertSee('Tandai Selesai');
+        $response->assertSee(route('orders.status', $newOrder), false);
+        $response->assertSee(route('orders.status', $processingOrder), false);
+        $response->assertSee('name="status" value="diproses"', false);
+        $response->assertSee('name="status" value="selesai"', false);
+        $response->assertSee('name="return_to" value="queue"', false);
+        $response->assertSee('Struk');
+        $response->assertSee('Aksi');
+        $response->assertSee('Lihat Struk');
+        $response->assertSee('Batalkan Pesanan');
+        $response->assertSee(route('orders.cancel', $newOrder), false);
+        $response->assertSee(route('orders.show', $newOrder), false);
+        $response->assertSee(route('orders.show', $processingOrder), false);
+        $response->assertSee('Pelanggan Aplikasi Uji');
+    }
+
+    /**
+     * Perubahan status dari halaman antrean kembali ke daftar antrean.
+     */
+    public function test_queue_status_action_returns_cashier_to_the_queue(): void
+    {
+        $cashier = $this->cashier();
+        $customer = User::create([
+            'name' => 'Pelanggan Pemesan Uji',
+            'username' => 'pelanggan-pemesan-uji',
+            'phone' => '081234567891',
+            'email' => null,
+            'password' => 'Password123',
+            'role' => 'pelanggan',
+            'must_change_password' => false,
+        ]);
+
+        $order = Order::create([
+            'user_id' => $customer->id,
+            'order_date' => now(),
+            'table_number' => 3,
+            'payment_method' => 'tunai',
+            'status' => 'baru',
+            'subtotal' => 30000,
+            'service_charge' => 1500,
+            'tax' => 3150,
+            'total' => 34650,
+        ]);
+
+        $response = $this->actingAs($cashier)->patch(
+            route('orders.status', $order),
+            [
+                'status' => 'diproses',
+                'return_to' => 'queue',
+            ]
+        );
+
+        $response->assertRedirect(route('orders.index', ['status' => 'antrian']));
+        $response->assertSessionHas('status', 'Pesanan berhasil mulai diproses.');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'diproses',
+        ]);
+
+        $completeResponse = $this->patch(
+            route('orders.status', $order),
+            [
+                'status' => 'selesai',
+                'return_to' => 'queue',
+            ]
+        );
+
+        $completeResponse->assertRedirect(route('orders.index', ['status' => 'antrian']));
+        $completeResponse->assertSessionHas('status', 'Pesanan berhasil diselesaikan.');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'selesai',
+        ]);
+    }
+
+    /**
+     * Pembatalan dari halaman antrean mengembalikan Kasir ke daftar pesanan.
+     */
+    public function test_cancel_from_queue_returns_to_order_list_and_restores_stock(): void
+    {
+        $cashier = $this->cashier();
+        $ingredient = $this->ingredient('Bahan Batal dari Antrean', 'g', 500, 100);
+        $menu = $this->menu('TEST-013', 'Menu Batal dari Antrean', 25000);
+
+        $this->recipe($menu, [
+            [$ingredient, 100],
+        ]);
+
+        $this->submitOrder($cashier, [
+            ['menu_id' => $menu->id, 'quantity' => 1],
+        ]);
+
+        $order = Order::firstOrFail();
+        $this->assertEqualsWithDelta(400, (float) $ingredient->fresh()->current_stock, 0.001);
+
+        $response = $this->actingAs($cashier)->post(
+            route('orders.cancel', $order),
+            ['return_to' => 'queue']
+        );
+
+        $response->assertRedirect(route('orders.index'));
+        $response->assertSessionHas(
+            'status',
+            'Pesanan berhasil dibatalkan dan seluruh stok bahan telah dikembalikan.'
+        );
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'status' => 'dibatalkan',
+        ]);
+        $this->assertEqualsWithDelta(500, (float) $ingredient->fresh()->current_stock, 0.001);
     }
 
     /**

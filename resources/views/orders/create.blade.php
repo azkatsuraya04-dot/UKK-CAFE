@@ -58,7 +58,7 @@
 
     @if($menus->isEmpty())
         <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
-            Belum ada menu aktif yang memiliki resep.
+            Belum ada menu yang terdaftar.
         </div>
     @else
 
@@ -215,17 +215,24 @@
                                                         value="{{ $menu->id }}"
                                                         data-label="{{ $menu->code }} - {{ $menu->name }}"
                                                         data-price="{{ $menu->selling_price }}"
+                                                        data-active="{{ $menu->is_active ? '1' : '0' }}"
+                                                        data-has-recipe="{{ $menu->has_valid_recipe ? '1' : '0' }}"
+                                                        data-orderable="{{ $menu->is_orderable ? '1' : '0' }}"
                                                         data-sold-out="{{ $menu->is_sold_out ? '1' : '0' }}"
                                                         data-requirements="{{ json_encode($menu->stock_requirements) }}"
-                                                        @disabled($menu->is_sold_out)
+                                                        @disabled(!$menu->is_orderable)
                                                         @selected(
                                                             (string) ($item['menu_id'] ?? '') === (string) $menu->id
-                                                            && !$menu->is_sold_out
+                                                            && $menu->is_orderable
                                                         )>
 
                                                         {{ $menu->code }} - {{ $menu->name }}
 
-                                                        @if($menu->is_sold_out)
+                                                        @if(!$menu->is_active)
+                                                            (Tidak aktif)
+                                                        @elseif(!$menu->has_valid_recipe)
+                                                            (Tidak tersedia)
+                                                        @elseif($menu->is_sold_out)
                                                             (Habis)
                                                         @endif
 
@@ -401,13 +408,20 @@
                             value="{{ $menu->id }}"
                             data-label="{{ $menu->code }} - {{ $menu->name }}"
                             data-price="{{ $menu->selling_price }}"
+                            data-active="{{ $menu->is_active ? '1' : '0' }}"
+                            data-has-recipe="{{ $menu->has_valid_recipe ? '1' : '0' }}"
+                            data-orderable="{{ $menu->is_orderable ? '1' : '0' }}"
                             data-sold-out="{{ $menu->is_sold_out ? '1' : '0' }}"
                             data-requirements="{{ json_encode($menu->stock_requirements) }}"
-                            @disabled($menu->is_sold_out)>
+                            @disabled(!$menu->is_orderable)>
 
                             {{ $menu->code }} - {{ $menu->name }}
 
-                            @if($menu->is_sold_out)
+                            @if(!$menu->is_active)
+                                (Tidak aktif)
+                            @elseif(!$menu->has_valid_recipe)
+                                (Tidak tersedia)
+                            @elseif($menu->is_sold_out)
                                 (Habis)
                             @endif
 
@@ -548,7 +562,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            if (option.dataset.soldOut === '1') {
+            if (option.dataset.orderable !== '1') {
                 return;
             }
 
@@ -584,7 +598,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function canSelectMenu(option, quantity, reservedMap) {
 
         if (
-            option.dataset.soldOut === '1' ||
+            option.dataset.orderable !== '1' ||
             !Number.isInteger(quantity) ||
             quantity < 1
         ) {
@@ -662,6 +676,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
+                const isActive = option.dataset.active === '1';
+                const hasRecipe = option.dataset.hasRecipe === '1';
                 const isSoldOut = option.dataset.soldOut === '1';
 
                 const isUsedElsewhere = rows.some(otherRow => {
@@ -683,7 +699,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 );
 
                 option.disabled =
-                    isSoldOut ||
+                    option.dataset.orderable !== '1' ||
                     isUsedElsewhere ||
                     !isAvailable;
 
@@ -691,7 +707,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     option.dataset.label ||
                     option.textContent.trim();
 
-                if (isSoldOut) {
+                if (!isActive) {
+                    option.textContent = baseLabel + ' (Tidak aktif)';
+                } else if (!hasRecipe) {
+                    option.textContent = baseLabel + ' (Tidak tersedia)';
+                } else if (isSoldOut) {
                     option.textContent = baseLabel + ' (Habis)';
                 } else if (isUsedElsewhere) {
                     option.textContent = baseLabel + ' (Sudah dipilih)';
@@ -729,7 +749,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            if (option.dataset.soldOut === '1') {
+            if (option.dataset.orderable !== '1') {
                 invalidRows = true;
                 return;
             }

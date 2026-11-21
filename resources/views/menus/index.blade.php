@@ -159,13 +159,17 @@
                             </td>
 
                             <td class="px-5 py-4">
-                                @if($menu->recipe_count > 0)
-                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                        Tersedia
-                                    </span>
-                                @else
+                                @if($menu->recipe_count === 0)
                                     <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
                                         Belum dibuat
+                                    </span>
+                                @elseif(! $menu->recipe?->is_complete)
+                                    <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-700">
+                                        Tidak tersedia
+                                    </span>
+                                @else
+                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
+                                        Tersedia
                                     </span>
                                 @endif
                             </td>

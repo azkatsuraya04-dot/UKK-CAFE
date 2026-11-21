@@ -172,6 +172,9 @@ class RecipeController extends Controller
                     'quantity' => $detail['quantity'],
                 ]);
             }
+
+            // Komposisi yang disimpan Manajer menjadi resep lengkap yang berlaku.
+            $recipe->update(['is_complete' => true]);
         });
 
         return redirect()
