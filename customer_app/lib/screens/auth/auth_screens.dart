@@ -29,16 +29,12 @@ class AuthColors {
 class PasswordRules {
   static bool minLength(String value) => value.length >= 8;
 
-  static bool hasUppercase(String value) =>
-      RegExp(r'[A-Z]').hasMatch(value);
+  static bool hasUppercase(String value) => RegExp(r'[A-Z]').hasMatch(value);
 
-  static bool hasNumber(String value) =>
-      RegExp(r'[0-9]').hasMatch(value);
+  static bool hasNumber(String value) => RegExp(r'[0-9]').hasMatch(value);
 
   static bool isValid(String value) =>
-      minLength(value) &&
-      hasUppercase(value) &&
-      hasNumber(value);
+      minLength(value) && hasUppercase(value) && hasNumber(value);
 }
 
 // ============================================================
@@ -48,10 +44,7 @@ class PasswordRules {
 class AuthBackground extends StatelessWidget {
   final Widget child;
 
-  const AuthBackground({
-    super.key,
-    required this.child,
-  });
+  const AuthBackground({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -64,11 +57,7 @@ class AuthBackground extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFFBFA),
-              AuthColors.ivory,
-              Color(0xFFFFF0F4),
-            ],
+            colors: [Color(0xFFFFFBFA), AuthColors.ivory, Color(0xFFFFF0F4)],
           ),
         ),
         child: SafeArea(child: child),
@@ -131,11 +120,7 @@ class AuthTitle extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const AuthTitle({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const AuthTitle({super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -223,23 +208,13 @@ class AuthTextField extends StatelessWidget {
           textInputAction: textInputAction,
           validator: validator,
           onChanged: onChanged,
-          style: const TextStyle(
-            color: AuthColors.text,
-            fontSize: 14,
-          ),
+          style: const TextStyle(color: AuthColors.text, fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFFB9A6AE),
-              fontSize: 13,
-            ),
+            hintStyle: const TextStyle(color: Color(0xFFB9A6AE), fontSize: 13),
             prefixIcon: prefixIcon == null
                 ? null
-                : Icon(
-                    prefixIcon,
-                    color: AuthColors.dustyRose,
-                    size: 20,
-                  ),
+                : Icon(prefixIcon, color: AuthColors.dustyRose, size: 20),
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: Colors.white,
@@ -249,15 +224,11 @@ class AuthTextField extends StatelessWidget {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AuthColors.border,
-              ),
+              borderSide: const BorderSide(color: AuthColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AuthColors.border,
-              ),
+              borderSide: const BorderSide(color: AuthColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -268,21 +239,13 @@ class AuthTextField extends StatelessWidget {
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Colors.redAccent,
-              ),
+              borderSide: const BorderSide(color: Colors.redAccent),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: Colors.redAccent,
-                width: 1.2,
-              ),
+              borderSide: const BorderSide(color: Colors.redAccent, width: 1.2),
             ),
-            errorStyle: const TextStyle(
-              fontSize: 11,
-              height: 1.4,
-            ),
+            errorStyle: const TextStyle(fontSize: 11, height: 1.4),
           ),
         ),
       ],
@@ -341,10 +304,7 @@ class AuthButton extends StatelessWidget {
 class AuthErrorBanner extends StatelessWidget {
   final String message;
 
-  const AuthErrorBanner({
-    super.key,
-    required this.message,
-  });
+  const AuthErrorBanner({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -356,26 +316,17 @@ class AuthErrorBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFEEEE),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: const Color(0xFFFFCDD2),
-        ),
+        border: Border.all(color: const Color(0xFFFFCDD2)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: Colors.redAccent,
-            size: 18,
-          ),
+          const Icon(Icons.error_outline, color: Colors.redAccent, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: Color(0xFFB3261E),
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Color(0xFFB3261E), fontSize: 12),
             ),
           ),
         ],
@@ -441,8 +392,7 @@ class CustomerLoginScreen extends StatefulWidget {
   const CustomerLoginScreen({super.key});
 
   @override
-  State<CustomerLoginScreen> createState() =>
-      _CustomerLoginScreenState();
+  State<CustomerLoginScreen> createState() => _CustomerLoginScreenState();
 }
 
 class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
@@ -497,9 +447,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
       } else {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (_) => CustomerHomeScreen(
-              customer: result.customer,
-            ),
+            builder: (_) => CustomerHomeScreen(customer: result.customer),
           ),
         );
       }
@@ -574,8 +522,7 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                                 return 'Nomor HP wajib diisi.';
                               }
 
-                              if (!RegExp(r'^[0-9]{10,20}$')
-                                  .hasMatch(value)) {
+                              if (!RegExp(r'^[0-9]{10,20}$').hasMatch(value)) {
                                 return 'Nomor HP harus 10–20 digit angka.';
                               }
 
@@ -713,12 +660,10 @@ class CustomerRegisterScreen extends StatefulWidget {
   const CustomerRegisterScreen({super.key});
 
   @override
-  State<CustomerRegisterScreen> createState() =>
-      _CustomerRegisterScreenState();
+  State<CustomerRegisterScreen> createState() => _CustomerRegisterScreenState();
 }
 
-class _CustomerRegisterScreenState
-    extends State<CustomerRegisterScreen> {
+class _CustomerRegisterScreenState extends State<CustomerRegisterScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -742,8 +687,7 @@ class _CustomerRegisterScreenState
   bool get _passwordUppercase =>
       PasswordRules.hasUppercase(_passwordController.text);
 
-  bool get _passwordNumber =>
-      PasswordRules.hasNumber(_passwordController.text);
+  bool get _passwordNumber => PasswordRules.hasNumber(_passwordController.text);
 
   @override
   void dispose() {
@@ -786,9 +730,7 @@ class _CustomerRegisterScreenState
       } else {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (_) => CustomerHomeScreen(
-              customer: result.customer,
-            ),
+            builder: (_) => CustomerHomeScreen(customer: result.customer),
           ),
           (route) => false,
         );
@@ -800,8 +742,7 @@ class _CustomerRegisterScreenState
         _nameApiError = e.errors['name']?.first;
         _phoneApiError = e.errors['phone']?.first;
         _passwordApiError = e.errors['password']?.first;
-        _confirmationApiError =
-            e.errors['password_confirmation']?.first;
+        _confirmationApiError = e.errors['password_confirmation']?.first;
 
         if (e.errors.isEmpty) {
           _serverError = e.message;
@@ -833,9 +774,7 @@ class _CustomerRegisterScreenState
                 Row(
                   children: [
                     IconButton(
-                      onPressed: _loading
-                          ? null
-                          : () => Navigator.pop(context),
+                      onPressed: _loading ? null : () => Navigator.pop(context),
                       icon: const Icon(
                         Icons.arrow_back_ios_new,
                         color: AuthColors.berry,
@@ -915,8 +854,7 @@ class _CustomerRegisterScreenState
                             return 'Nomor HP wajib diisi.';
                           }
 
-                          if (!RegExp(r'^[0-9]{10,20}$')
-                              .hasMatch(value)) {
+                          if (!RegExp(r'^[0-9]{10,20}$').hasMatch(value)) {
                             return 'Nomor HP harus 10–20 digit angka.';
                           }
 
@@ -980,9 +918,7 @@ class _CustomerRegisterScreenState
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.72),
-                          border: Border.all(
-                            color: AuthColors.border,
-                          ),
+                          border: Border.all(color: AuthColors.border),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -1027,8 +963,7 @@ class _CustomerRegisterScreenState
                         suffixIcon: IconButton(
                           onPressed: () {
                             setState(() {
-                              _obscureConfirmation =
-                                  !_obscureConfirmation;
+                              _obscureConfirmation = !_obscureConfirmation;
                             });
                           },
                           icon: Icon(
@@ -1062,8 +997,7 @@ class _CustomerRegisterScreenState
 
                       AuthErrorBanner(message: _serverError),
 
-                      if (_serverError.isNotEmpty)
-                        const SizedBox(height: 12),
+                      if (_serverError.isNotEmpty) const SizedBox(height: 12),
 
                       AuthButton(
                         label: 'Daftar',
@@ -1082,15 +1016,10 @@ class _CustomerRegisterScreenState
                     children: [
                       const Text(
                         'Sudah punya akun? ',
-                        style: TextStyle(
-                          color: AuthColors.muted,
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: AuthColors.muted, fontSize: 12),
                       ),
                       GestureDetector(
-                        onTap: _loading
-                            ? null
-                            : () => Navigator.pop(context),
+                        onTap: _loading ? null : () => Navigator.pop(context),
                         child: const Text(
                           'Masuk',
                           style: TextStyle(
@@ -1173,17 +1102,11 @@ class _CustomerChangePasswordScreenState
         mustChangePassword: false,
       );
 
-      showAuthMessage(
-        context,
-        'Password berhasil diperbarui.',
-        success: true,
-      );
+      showAuthMessage(context, 'Password berhasil diperbarui.', success: true);
 
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => CustomerHomeScreen(
-            customer: updatedCustomer,
-          ),
+          builder: (_) => CustomerHomeScreen(customer: updatedCustomer),
         ),
       );
     } on ApiException catch (e) {
@@ -1212,8 +1135,7 @@ class _CustomerChangePasswordScreenState
 
             const AuthTitle(
               title: 'Ganti password',
-              subtitle:
-                  'Untuk keamanan akun, buat password baru sebelum melanjutkan.',
+              subtitle: 'Untuk keamanan akun, buat password baru sebelum melanjutkan.',
             ),
 
             const SizedBox(height: 12),
@@ -1321,8 +1243,7 @@ class _CustomerChangePasswordScreenState
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
-                          _obscureConfirmation =
-                              !_obscureConfirmation;
+                          _obscureConfirmation = !_obscureConfirmation;
                         });
                       },
                       icon: Icon(
@@ -1363,124 +1284,506 @@ class _CustomerChangePasswordScreenState
 }
 
 // ============================================================
-// BERANDA SEMENTARA UNTUK TES AUTENTIKASI
+// BERANDA DAN KATALOG MENU PELANGGAN
 // ============================================================
 
-class CustomerHomeScreen extends StatelessWidget {
+class CustomerHomeScreen extends StatefulWidget {
   final Customer customer;
 
-  const CustomerHomeScreen({
-    super.key,
-    required this.customer,
-  });
+  const CustomerHomeScreen({super.key, required this.customer});
 
-  Future<void> _logout(BuildContext context) async {
+  @override
+  State<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
+}
+
+class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
+  // Data menu diambil langsung dari REST API Laravel.
+  List<Map<String, dynamic>> _menus = [];
+
+  bool _isLoading = true;
+  bool _isLoggingOut = false;
+
+  String? _errorMessage;
+  String _searchQuery = '';
+  String _selectedCategory = 'Semua';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchMenus();
+  }
+
+  // Mengambil katalog menu dari endpoint GET /api/menus.
+  Future<void> _fetchMenus() async {
+    if (mounted && !_isLoading) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final menus = await customerApi.getMenus();
+
+      if (!mounted) return;
+
+      setState(() {
+        _menus = menus;
+        _errorMessage = null;
+        _isLoading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = e.message;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = 'Gagal mengambil katalog menu. Coba kembali.';
+        _isLoading = false;
+      });
+    }
+  }
+
+  // Kategori dibuat dari data menu yang diterima dari server.
+  String _categoryOf(Map<String, dynamic> menu) {
+    final category = menu['category']?.toString().trim() ?? '';
+    return category.isEmpty ? 'Lainnya' : category;
+  }
+
+  List<String> get _categories {
+    final categories = _menus.map(_categoryOf).toSet().toList()..sort();
+
+    return ['Semua', ...categories];
+  }
+
+  // Pencarian dan filter kategori hanya mengolah data yang sudah diterima.
+  List<Map<String, dynamic>> get _filteredMenus {
+    final query = _searchQuery.trim().toLowerCase();
+
+    return _menus.where((menu) {
+      final name = (menu['name'] ?? '').toString().toLowerCase();
+      final code = (menu['code'] ?? '').toString().toLowerCase();
+      final category = _categoryOf(menu);
+
+      final matchesQuery =
+          query.isEmpty || name.contains(query) || code.contains(query);
+
+      final matchesCategory =
+          _selectedCategory == 'Semua' || category == _selectedCategory;
+
+      return matchesQuery && matchesCategory;
+    }).toList();
+  }
+
+  // Mengubah nominal harga menjadi format Rupiah.
+  String _formatRupiah(dynamic value) {
+    final amount = value is num ? value.round() : int.tryParse('$value') ?? 0;
+
+    final formatted = amount.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => '.',
+    );
+
+    return 'Rp $formatted';
+  }
+
+  // Ikon menyesuaikan kategori karena API belum menyediakan gambar menu.
+  IconData _categoryIcon(String category) {
+    final value = category.toLowerCase();
+
+    if (value.contains('makanan') ||
+        value.contains('snack') ||
+        value.contains('dessert')) {
+      return Icons.restaurant_outlined;
+    }
+
+    return Icons.local_cafe_outlined;
+  }
+
+  // Logout mencabut token melalui API dan mengembalikan pengguna ke login.
+  Future<void> _logout() async {
+    if (_isLoggingOut) return;
+
+    setState(() => _isLoggingOut = true);
+
     try {
       await customerApi.logout();
 
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (_) => const CustomerLoginScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const CustomerLoginScreen()),
         (route) => false,
       );
     } on ApiException catch (e) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       showAuthMessage(context, e.message);
     } catch (_) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       showAuthMessage(context, 'Tidak dapat logout. Coba kembali.');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoggingOut = false);
+      }
     }
+  }
+
+  // Kartu informasi untuk kondisi loading, error, dan katalog kosong.
+  Widget _buildInfoCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    Widget? action,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: AuthColors.border),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: AuthColors.dustyRose, size: 36),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AuthColors.berry,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AuthColors.muted,
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+          if (action != null) ...[const SizedBox(height: 15), action],
+        ],
+      ),
+    );
+  }
+
+  // Menampilkan satu menu beserta harga dan status ketersediaannya.
+  Widget _buildMenuCard(Map<String, dynamic> menu) {
+    final name = (menu['name'] ?? 'Menu').toString();
+    final code = (menu['code'] ?? '-').toString();
+    final category = _categoryOf(menu);
+    final price = _formatRupiah(menu['selling_price']);
+
+    final isAvailable = menu['is_available'] == true;
+
+    final status =
+        (menu['availability_label'] ??
+                (isAvailable ? 'Tersedia' : 'Tidak tersedia'))
+            .toString();
+
+    final statusColor = isAvailable
+        ? Colors.green.shade700
+        : Colors.red.shade700;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AuthColors.border),
+      ),
+      child: Row(
+        children: [
+          // Ilustrasi kategori menu.
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: AuthColors.blush.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              _categoryIcon(category),
+              color: AuthColors.berry,
+              size: 27,
+            ),
+          ),
+          const SizedBox(width: 13),
+
+          // Informasi utama menu.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AuthColors.text,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$code • $category',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AuthColors.muted, fontSize: 10),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  price,
+                  style: const TextStyle(
+                    color: AuthColors.berry,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Status tersedia mengikuti hasil pemeriksaan stok dari server.
+          Container(
+            constraints: const BoxConstraints(maxWidth: 85),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              status,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return AuthBackground(
-      child: Padding(
-        padding: const EdgeInsets.all(25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: RefreshIndicator(
+        color: AuthColors.berry,
+        onRefresh: _fetchMenus,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
           children: [
-            const Center(child: AuthBrand()),
-            const SizedBox(height: 45),
-
-            const Text(
-              'Selamat datang,',
-              style: TextStyle(
-                color: AuthColors.muted,
-                fontSize: 15,
-              ),
-            ),
-
-            const SizedBox(height: 5),
-
-            Text(
-              customer.name,
-              style: const TextStyle(
-                color: AuthColors.berry,
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              customer.phone,
-              style: const TextStyle(
-                color: AuthColors.muted,
-                fontSize: 13,
-              ),
+            // Logo dan tombol logout.
+            Stack(
+              alignment: Alignment.topCenter,
+              children: [
+                const AuthBrand(),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: IconButton(
+                    tooltip: 'Keluar',
+                    onPressed: _isLoggingOut ? null : _logout,
+                    icon: _isLoggingOut
+                        ? const SizedBox(
+                            width: 19,
+                            height: 19,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AuthColors.berry,
+                            ),
+                          )
+                        : const Icon(Icons.logout, color: AuthColors.berry),
+                  ),
+                ),
+              ],
             ),
 
             const SizedBox(height: 30),
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: AuthColors.border),
+            // Identitas pelanggan yang sedang login.
+            Text(
+              'Halo, ${widget.customer.name}',
+              style: const TextStyle(
+                color: AuthColors.berry,
+                fontSize: 23,
+                fontWeight: FontWeight.bold,
               ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.check_circle_outline,
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              'Selamat datang di Kedai Kopi Senja.',
+              style: TextStyle(color: AuthColors.muted, fontSize: 12),
+            ),
+
+            const SizedBox(height: 27),
+
+            // Judul katalog dan jumlah menu dari server.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Menu kami',
+                  style: TextStyle(
+                    color: AuthColors.berry,
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  '${_menus.length} menu',
+                  style: const TextStyle(color: AuthColors.muted, fontSize: 11),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+
+            // Pencarian berdasarkan nama atau kode menu.
+            TextField(
+              onChanged: (value) {
+                setState(() => _searchQuery = value);
+              },
+              decoration: InputDecoration(
+                hintText: 'Cari nama atau kode menu',
+                hintStyle: const TextStyle(
+                  color: Color(0xFFB9A6AE),
+                  fontSize: 12,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AuthColors.dustyRose,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 13,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AuthColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AuthColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
                     color: AuthColors.dustyRose,
-                    size: 35,
+                    width: 1.4,
                   ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Autentikasi berhasil',
-                    style: TextStyle(
-                      color: AuthColors.berry,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Akun pelanggan sudah terhubung dengan server Kedai Kopi Senja.',
-                    style: TextStyle(
-                      color: AuthColors.muted,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
 
-            const Spacer(),
+            const SizedBox(height: 14),
 
-            AuthButton(
-              label: 'Keluar',
-              loading: false,
-              onPressed: () => _logout(context),
+            // Filter kategori dibentuk berdasarkan kategori yang tersedia.
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _categories.map((category) {
+                  final selected = _selectedCategory == category;
+
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      label: Text(category),
+                      selected: selected,
+                      showCheckmark: false,
+                      onSelected: (_) {
+                        setState(() {
+                          _selectedCategory = category;
+                        });
+                      },
+                      selectedColor: AuthColors.blush,
+                      backgroundColor: Colors.white,
+                      side: BorderSide(
+                        color: selected
+                            ? AuthColors.dustyRose
+                            : AuthColors.border,
+                      ),
+                      labelStyle: TextStyle(
+                        color: selected ? AuthColors.berry : AuthColors.muted,
+                        fontSize: 11,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+
+            const SizedBox(height: 18),
+
+            // Menampilkan kondisi sesuai hasil pemuatan katalog.
+            if (_isLoading && _menus.isEmpty)
+              _buildInfoCard(
+                icon: Icons.local_cafe_outlined,
+                title: 'Memuat menu',
+                description: 'Sedang mengambil katalog dari server.',
+                action: const CircularProgressIndicator(
+                  color: AuthColors.berry,
+                  strokeWidth: 2,
+                ),
+              )
+            else if (_errorMessage != null && _menus.isEmpty)
+              _buildInfoCard(
+                icon: Icons.wifi_off_outlined,
+                title: 'Katalog belum dapat dimuat',
+                description: _errorMessage!,
+                action: TextButton.icon(
+                  onPressed: _fetchMenus,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Coba lagi'),
+                ),
+              )
+            else if (_filteredMenus.isEmpty)
+              _buildInfoCard(
+                icon: Icons.search_off,
+                title: 'Menu tidak ditemukan',
+                description:
+                    _searchQuery.isNotEmpty || _selectedCategory != 'Semua'
+                    ? 'Coba ubah kata pencarian atau pilih kategori lain.'
+                    : 'Belum ada menu yang tersedia.',
+              )
+            else ...[
+              if (_errorMessage != null) ...[
+                AuthErrorBanner(message: _errorMessage!),
+                const SizedBox(height: 12),
+              ],
+              ..._filteredMenus.map(_buildMenuCard),
+            ],
+
+            const SizedBox(height: 10),
+
+            const Center(
+              child: Text(
+                'Tarik layar ke bawah untuk memperbarui katalog.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AuthColors.muted, fontSize: 10),
+              ),
             ),
           ],
         ),
