@@ -1,5 +1,7 @@
 import '../orders/cart_screen.dart';
 
+import '../orders/order_history_screen.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1701,6 +1703,28 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
 
             const SizedBox(height: 27),
 
+            const SizedBox(height: 17),
+
+            // Akses riwayat pesanan milik pelanggan yang sedang login.
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _openOrderHistory,
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: const Text('Riwayat pesanan'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AuthColors.berry,
+                  side: const BorderSide(color: AuthColors.border),
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
+
             // Judul katalog dan jumlah menu dari server.
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1912,6 +1936,15 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         }
       }
     });
+  }
+
+  // Membuka riwayat pesanan menggunakan token pelanggan yang sedang aktif.
+  Future<void> _openOrderHistory() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CustomerOrderHistoryScreen(apiService: customerApi),
+      ),
+    );
   }
 
   // Buka halaman keranjang dengan data menu yang sudah dipilih.
