@@ -1,3 +1,5 @@
+import '../orders/cart_screen.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1477,7 +1479,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     );
   }
 
-  // Menampilkan satu menu beserta harga dan status ketersediaannya.
+  // Menampilkan menu, status stok, serta tombol tambah ke keranjang.
   Widget _buildMenuCard(Map<String, dynamic> menu) {
     final name = (menu['name'] ?? 'Menu').toString();
     final code = (menu['code'] ?? '-').toString();
@@ -1505,7 +1507,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       ),
       child: Row(
         children: [
-          // Ilustrasi kategori menu.
           Container(
             width: 52,
             height: 52,
@@ -1521,7 +1522,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           ),
           const SizedBox(width: 13),
 
-          // Informasi utama menu.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1555,25 +1555,45 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               ],
             ),
           ),
+
           const SizedBox(width: 8),
 
-          // Status tersedia mengikuti hasil pemeriksaan stok dari server.
-          Container(
-            constraints: const BoxConstraints(maxWidth: 85),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              status,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: statusColor,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                constraints: const BoxConstraints(maxWidth: 85),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  status,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
+
+              // Menu yang tidak tersedia tidak dapat ditambahkan.
+              IconButton(
+                tooltip: 'Tambah ke keranjang',
+                onPressed: isAvailable ? () => _addToCart(menu) : null,
+                icon: const Icon(Icons.add_circle_outline),
+                color: AuthColors.berry,
+                disabledColor: AuthColors.muted.withValues(alpha: 0.35),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 36,
+                ),
+                padding: EdgeInsets.zero,
+              ),
+            ],
           ),
         ],
       ),
@@ -1590,11 +1610,57 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
           children: [
-            // Logo dan tombol logout.
             Stack(
               alignment: Alignment.topCenter,
               children: [
                 const AuthBrand(),
+
+                // Tombol untuk membuka keranjang dan melihat jumlah porsi.
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  child: IconButton(
+                    tooltip: 'Keranjang',
+                    onPressed: _openCart,
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const Icon(
+                          Icons.shopping_bag_outlined,
+                          color: AuthColors.berry,
+                          size: 25,
+                        ),
+                        if (_cartCount > 0)
+                          Positioned(
+                            right: -8,
+                            top: -7,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              constraints: const BoxConstraints(
+                                minWidth: 18,
+                                minHeight: 18,
+                              ),
+                              decoration: const BoxDecoration(
+                                color: AuthColors.dustyRose,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                _cartCount > 99 ? '99+' : '$_cartCount',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Tombol logout tetap tersedia.
                 Positioned(
                   right: 0,
                   top: 0,
@@ -1789,5 +1855,91 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         ),
       ),
     );
+  }
+
+  // Menyimpan menu yang dipilih pelanggan berdasarkan ID menu.
+  final Map<int, Map<String, dynamic>> _cart = {};
+
+  // Total porsi yang ada di keranjang.
+  int get _cartCount {
+    return _cart.values.fold<int>(
+      0,
+      (total, item) => total + (int.tryParse('${item['quantity']}') ?? 0),
+    );
+  }
+
+  // Menambahkan menu yang tersedia ke keranjang.
+  void _addToCart(Map<String, dynamic> menu) {
+    if (menu['is_available'] != true) return;
+
+    final id = int.tryParse('${menu['id']}');
+    if (id == null) return;
+
+    setState(() {
+      final existingItem = _cart[id];
+
+      if (existingItem == null) {
+        _cart[id] = {...menu, 'quantity': 1};
+      } else {
+        final quantity = int.tryParse('${existingItem['quantity']}') ?? 1;
+
+        // Batasi jumlah sesuai validasi kuantitas pada API.
+        if (quantity < 999) {
+          existingItem['quantity'] = quantity + 1;
+        }
+      }
+    });
+
+    showAuthMessage(
+      context,
+      '${menu['name']} ditambahkan ke keranjang.',
+      success: true,
+    );
+  }
+
+  // Sinkronkan perubahan kuantitas dari halaman keranjang.
+  void _syncCart(List<Map<String, dynamic>> updatedItems) {
+    if (!mounted) return;
+
+    setState(() {
+      _cart.clear();
+
+      for (final item in updatedItems) {
+        final id = int.tryParse('${item['id']}');
+
+        if (id != null) {
+          _cart[id] = Map<String, dynamic>.from(item);
+        }
+      }
+    });
+  }
+
+  // Buka halaman keranjang dengan data menu yang sudah dipilih.
+  Future<void> _openCart() async {
+    if (_cart.isEmpty) {
+      showAuthMessage(context, 'Keranjang masih kosong.');
+      return;
+    }
+
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => CustomerCartScreen(
+          initialItems: _cart.values
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList(),
+          apiService: customerApi,
+          onCartChanged: _syncCart,
+          onOrderCompleted: _handleOrderCompleted,
+        ),
+      ),
+    );
+  }
+
+  // Kosongkan keranjang dan perbarui status menu setelah pesanan sukses.
+  void _handleOrderCompleted() {
+    if (!mounted) return;
+
+    setState(() => _cart.clear());
+    _fetchMenus();
   }
 }
