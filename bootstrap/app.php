@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureCustomerPasswordChanged;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,8 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     // Mendaftarkan alias middleware untuk pemeriksaan peran pengguna.
     ->withMiddleware(function (Middleware $middleware): void {
+    // Mendaftarkan alias middleware untuk pemeriksaan hak akses.
         $middleware->alias([
-        'role' => EnsureUserHasRole::class,
+            'role' => EnsureUserHasRole::class,
+            'customer.password.changed' => EnsureCustomerPasswordChanged::class,
         ]);
     })
     // Mengatur format respons JSON untuk request API atau request JSON.
