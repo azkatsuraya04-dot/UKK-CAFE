@@ -37,7 +37,7 @@
 
         <a
             href="{{ route('reports.margin.index') }}"
-            class="rounded-lg bg-[#6b422b] px-4 py-2 text-sm font-semibold text-white"
+            class="rounded-lg bg-[#795056] px-4 py-2 text-sm font-semibold text-white"
         >
             Margin per Menu
         </a>

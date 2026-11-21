@@ -57,14 +57,15 @@
                         <input type="hidden" name="status" value="diproses">
 
                         <button type="submit"
-                            class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+                            class="rounded-xl bg-amber-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-amber-900">
                             Mulai Proses
                         </button>
                     </form>
 
                     <form action="{{ route('orders.cancel', $order) }}"
                         method="POST"
-                        onsubmit="return confirm('Batalkan pesanan ini dan kembalikan seluruh stok bahan?')">
+                        data-confirm-cancel
+                        data-order-number="#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}">
 
                         @csrf
 

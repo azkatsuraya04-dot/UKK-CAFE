@@ -9,15 +9,15 @@
 
     {{-- JUDUL --}}
     <div>
-        <p class="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#b27643]">
+        <p class="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[#b06c70]">
             Pengelolaan Akun
         </p>
 
-        <h1 class="font-serif text-3xl font-bold text-[#432719]">
+        <h1 class="font-serif text-3xl font-bold text-[#4a3035]">
             Reset Password Pelanggan
         </h1>
 
-        <p class="mt-2 text-sm text-[#987d68]">
+        <p class="mt-2 text-sm text-[#98797b]">
             Cari akun Pelanggan berdasarkan nama atau nomor HP untuk melakukan reset password.
         </p>
     </div>
@@ -64,7 +64,7 @@
     @endif
 
     {{-- PENCARIAN --}}
-    <div class="rounded-2xl border border-[#eadcc9] bg-[#fffdf9] p-5 shadow-sm">
+    <div class="rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-5 shadow-sm">
 
         <form
             action="{{ route('customers.password-reset.index') }}"
@@ -77,12 +77,12 @@
                 name="search"
                 value="{{ $search }}"
                 placeholder="Cari nama atau nomor HP Pelanggan..."
-                class="flex-1 rounded-xl border border-[#e8dac8] bg-white px-4 py-3 text-sm outline-none focus:border-[#c47a31] focus:ring-4 focus:ring-[#c47a31]/10"
+                class="flex-1 rounded-xl border border-[#ead6d8] bg-white px-4 py-3 text-sm outline-none focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
             >
 
             <button
                 type="submit"
-                class="rounded-xl bg-[#60391f] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#7b4a28]"
+                class="rounded-xl bg-[#754248] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#8b5058]"
             >
                 Cari Pelanggan
             </button>
@@ -90,7 +90,7 @@
             @if ($search !== '')
                 <a
                     href="{{ route('customers.password-reset.index') }}"
-                    class="rounded-xl border border-[#e8dac8] px-5 py-3 text-center text-sm font-semibold text-[#77563e] hover:bg-[#f8f0e7]"
+                    class="rounded-xl border border-[#ead6d8] px-5 py-3 text-center text-sm font-semibold text-[#79565b] hover:bg-[#f8ecea]"
                 >
                     Reset
                 </a>
@@ -101,14 +101,14 @@
     </div>
 
     {{-- DAFTAR PELANGGAN --}}
-    <div class="overflow-hidden rounded-2xl border border-[#eadcc9] bg-[#fffdf9] shadow-sm">
+    <div class="overflow-hidden rounded-2xl border border-[#ead7d8] bg-[#fff9f7] shadow-sm">
 
-        <div class="border-b border-[#eee2d3] p-5">
-            <h2 class="font-semibold text-[#493125]">
+        <div class="border-b border-[#f1e3e1] p-5">
+            <h2 class="font-semibold text-[#4a3033]">
                 Daftar Akun Pelanggan
             </h2>
 
-            <p class="mt-1 text-sm text-[#987d68]">
+            <p class="mt-1 text-sm text-[#98797b]">
                 Total hasil: {{ $customers->total() }} Pelanggan
             </p>
         </div>
@@ -117,7 +117,7 @@
 
             <table class="w-full text-left text-sm">
 
-                <thead class="bg-[#f8efe3] text-xs font-bold uppercase tracking-wide text-[#78583e]">
+                <thead class="bg-[#f9efed] text-xs font-bold uppercase tracking-wide text-[#79565b]">
                     <tr>
                         <th class="px-5 py-4">No.</th>
                         <th class="px-5 py-4">Nama Pelanggan</th>
@@ -126,21 +126,21 @@
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-[#f0e6da]">
+                <tbody class="divide-y divide-[#f4e8e5]">
 
                     @forelse ($customers as $index => $customer)
 
-                        <tr class="transition hover:bg-[#fdf8f1]">
+                        <tr class="transition hover:bg-[#fffaf8]">
 
-                            <td class="px-5 py-4 text-[#9b806c]">
+                            <td class="px-5 py-4 text-[#9a7b80]">
                                 {{ $customers->firstItem() + $index }}
                             </td>
 
-                            <td class="px-5 py-4 font-semibold text-[#493125]">
+                            <td class="px-5 py-4 font-semibold text-[#4a3033]">
                                 {{ $customer->name }}
                             </td>
 
-                            <td class="px-5 py-4 text-[#806b59]">
+                            <td class="px-5 py-4 text-[#94797b]">
                                 {{ $customer->phone ?? '-' }}
                             </td>
 
@@ -155,7 +155,7 @@
 
                                     <button
                                         type="submit"
-                                        class="rounded-lg bg-[#fff0d9] px-4 py-2 text-xs font-bold text-[#a96113] transition hover:bg-[#f9dfb5]"
+                                        class="rounded-lg bg-[#f8e7e6] px-4 py-2 text-xs font-bold text-[#9c565e] transition hover:bg-[#eecbc5]"
                                     >
                                         Reset Password
                                     </button>
@@ -185,7 +185,7 @@
 
         </div>
 
-        <div class="border-t border-[#eee2d3] px-5 py-4">
+        <div class="border-t border-[#f1e3e1] px-5 py-4">
             {{ $customers->links() }}
         </div>
 

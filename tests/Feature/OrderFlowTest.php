@@ -113,9 +113,52 @@ class OrderFlowTest extends TestCase
     private function submitOrder(User $cashier, array $items): TestResponse
     {
         return $this->actingAs($cashier)->post(route('orders.store'), [
+            'table_number' => 1,
             'payment_method' => 'tunai',
             'items' => $items,
         ]);
+    }
+
+    /**
+     * Nomor meja wajib dipilih saat Kasir membuat pesanan.
+     */
+    public function test_cashier_order_requires_table_number(): void
+    {
+        $cashier = $this->cashier();
+        $ingredient = $this->ingredient('Bahan Meja Wajib', 'ml', 500, 10);
+        $menu = $this->menu('TEST-TABLE', 'Menu Meja Wajib', 20000);
+        $this->recipe($menu, [[$ingredient, 100]]);
+
+        $response = $this->actingAs($cashier)->post(route('orders.store'), [
+            'payment_method' => 'tunai',
+            'items' => [
+                ['menu_id' => $menu->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('table_number');
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    /**
+     * Metode pembayaran wajib dipilih saat Kasir membuat pesanan.
+     */
+    public function test_cashier_order_requires_payment_method(): void
+    {
+        $cashier = $this->cashier();
+        $ingredient = $this->ingredient('Bahan Pembayaran Wajib', 'ml', 500, 10);
+        $menu = $this->menu('TEST-PAYMENT', 'Menu Pembayaran Wajib', 20000);
+        $this->recipe($menu, [[$ingredient, 100]]);
+
+        $response = $this->actingAs($cashier)->post(route('orders.store'), [
+            'table_number' => 1,
+            'items' => [
+                ['menu_id' => $menu->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('payment_method');
+        $this->assertDatabaseCount('orders', 0);
     }
 
     /**

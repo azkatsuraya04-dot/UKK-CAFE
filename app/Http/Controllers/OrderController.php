@@ -112,7 +112,7 @@ class OrderController extends Controller
     {
         $validated = $request->validate([
             'table_number' => [
-                'nullable',
+                'required',
                 'integer',
                 'between:1,10',
             ],
@@ -142,6 +142,7 @@ class OrderController extends Controller
                 'max:999',
             ],
         ], [
+            'table_number.required' => 'Nomor meja wajib dipilih.',
             'table_number.integer' => 'Nomor meja harus berupa angka.',
             'table_number.between' => 'Nomor meja harus antara 1 sampai 10.',
 

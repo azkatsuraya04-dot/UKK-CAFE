@@ -92,9 +92,12 @@
                                 <select
                                     name="table_number"
                                     id="table_number"
+                                    required
                                     class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm">
 
-                                    <option value="">Tanpa Nomor Meja</option>
+                                    <option value="" disabled @selected(old('table_number', '') === '')>
+                                        Pilih nomor meja
+                                    </option>
 
                                     @foreach(range(1, 10) as $table)
                                         <option value="{{ $table }}"
@@ -125,8 +128,12 @@
                                     required
                                     class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm">
 
+                                    <option value="" disabled @selected(old('payment_method', '') === '')>
+                                        Pilih metode pembayaran
+                                    </option>
+
                                     <option value="tunai"
-                                        @selected(old('payment_method', 'tunai') === 'tunai')>
+                                        @selected(old('payment_method') === 'tunai')>
                                         Tunai
                                     </option>
 

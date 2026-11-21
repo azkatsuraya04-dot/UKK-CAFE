@@ -23,7 +23,7 @@
 
         <a
             href="{{ route('reports.sales.index') }}"
-            class="rounded-lg bg-[#6b422b] px-4 py-2 text-sm font-semibold text-white">
+            class="rounded-lg bg-[#795056] px-4 py-2 text-sm font-semibold text-white">
             Penjualan per Menu
         </a>
 
@@ -121,7 +121,7 @@
 
                 <button
                     type="submit"
-                    class="flex-1 rounded-lg bg-[#6b422b] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#54321f]">
+                    class="flex-1 rounded-lg bg-[#795056] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#75464b]">
                     Tampilkan
                 </button>
 
@@ -194,7 +194,7 @@
                 {{ $selectedMenu ? 'Total Pendapatan Menu' : 'Total Seluruh Penjualan' }}
             </p>
 
-            <p class="mt-2 text-2xl font-bold text-[#8b572a]">
+            <p class="mt-2 text-2xl font-bold text-[#8c5559]">
                 Rp{{ number_format($totalSales, 0, ',', '.') }}
             </p>
 
@@ -303,7 +303,7 @@
                                 porsi
                             </td>
 
-                            <td class="px-5 py-4 text-right font-bold text-[#8b572a]">
+                            <td class="px-5 py-4 text-right font-bold text-[#8c5559]">
                                 Rp{{ number_format($totalSales, 0, ',', '.') }}
                             </td>
 

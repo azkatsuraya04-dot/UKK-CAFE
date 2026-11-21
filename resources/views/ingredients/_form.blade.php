@@ -14,7 +14,7 @@
 
     {{-- NAMA BAHAN --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Nama Bahan <span class="text-red-500">*</span>
         </label>
 
@@ -25,7 +25,7 @@
             required
             maxlength="100"
             placeholder="Contoh: Susu UHT"
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f] focus:ring-4 focus:ring-[#bd762f]/10"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
         >
 
         @error('name')
@@ -35,7 +35,7 @@
 
     {{-- KODE SUPPLIER --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Kode Supplier
         </label>
 
@@ -45,7 +45,7 @@
             value="{{ old('supplier_code', $ingredient->supplier_code ?? '') }}"
             maxlength="50"
             placeholder="Kode dari Supplier API"
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f] focus:ring-4 focus:ring-[#bd762f]/10"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
         >
 
         @error('supplier_code')
@@ -55,14 +55,14 @@
 
     {{-- SATUAN --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Satuan Dasar <span class="text-red-500">*</span>
         </label>
 
         <select
             name="base_unit"
             required
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f]"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c]"
         >
             <option value="g" @selected($selectedUnit === 'g')>
                 Gram (g)
@@ -84,7 +84,7 @@
 
     {{-- STOK MINIMUM --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Batas Stok Minimum <span class="text-red-500">*</span>
         </label>
 
@@ -96,7 +96,7 @@
             min="0"
             step="0.001"
             placeholder="0"
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f] focus:ring-4 focus:ring-[#bd762f]/10"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
         >
 
         @error('minimum_stock')
@@ -106,7 +106,7 @@
 
     {{-- HARGA --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Harga per Satuan Dasar
         </label>
 
@@ -117,7 +117,7 @@
             min="0"
             step="0.0001"
             placeholder="Contoh: 125.5000"
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f] focus:ring-4 focus:ring-[#bd762f]/10"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
         >
 
         @error('unit_price')
@@ -127,7 +127,7 @@
 
     {{-- TANGGAL HARGA --}}
     <div>
-        <label class="mb-2 block text-sm font-semibold text-[#563a29]">
+        <label class="mb-2 block text-sm font-semibold text-[#69464a]">
             Tanggal Harga Diperbarui
         </label>
 
@@ -135,7 +135,7 @@
             type="date"
             name="price_updated_at"
             value="{{ $priceUpdatedAt }}"
-            class="w-full rounded-xl border border-[#e5d5c1] bg-[#fffdf9] px-4 py-3 text-sm text-[#493125] outline-none transition focus:border-[#bd762f] focus:ring-4 focus:ring-[#bd762f]/10"
+            class="w-full rounded-xl border border-[#ebd8d7] bg-[#fff9f7] px-4 py-3 text-sm text-[#4a3033] outline-none transition focus:border-[#ad626c] focus:ring-4 focus:ring-[#ad626c]/10"
         >
 
         @error('price_updated_at')
@@ -145,11 +145,11 @@
 
 </div>
 
-<div class="mt-6 rounded-xl border border-[#efdfc9] bg-[#fff8ed] px-4 py-3">
-    <p class="text-sm font-semibold text-[#795332]">
+<div class="mt-6 rounded-xl border border-[#f1e3e1] bg-[#fff9f7] px-4 py-3">
+    <p class="text-sm font-semibold text-[#795057]">
         Informasi Stok
     </p>
-    <p class="mt-1 text-xs leading-6 text-[#987d68]">
+    <p class="mt-1 text-xs leading-6 text-[#98797b]">
         Stok bahan baru dimulai dari 0. Untuk menambahkan atau mengubah jumlah stok, gunakan fitur Stok Masuk agar riwayat persediaan tercatat.
     </p>
 </div>
@@ -159,14 +159,14 @@
 
     <button
         type="submit"
-        class="rounded-xl bg-[#60391f] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#7b4a28]"
+        class="rounded-xl bg-[#754248] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#8b5058]"
     >
         {{ $submitLabel }}
     </button>
 
     <a
         href="{{ route('ingredients.index') }}"
-        class="rounded-xl border border-[#e5d5c1] px-6 py-3 text-sm font-semibold text-[#77563e] transition hover:bg-[#f8f0e7]"
+        class="rounded-xl border border-[#ebd8d7] px-6 py-3 text-sm font-semibold text-[#79565b] transition hover:bg-[#f8ecea]"
     >
         Batal
     </a>

@@ -164,7 +164,7 @@
                                         Baru
                                     </span>
                                 @elseif($order->status === 'diproses')
-                                    <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                                    <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-800">
                                         Diproses
                                     </span>
                                 @elseif($order->status === 'selesai')
@@ -199,13 +199,14 @@
                                             <input type="hidden" name="return_to" value="queue">
 
                                             <button type="submit"
-                                                class="inline-flex whitespace-nowrap rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-800">
+                                                class="inline-flex whitespace-nowrap rounded-lg bg-amber-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-900">
                                                 Mulai Proses
                                             </button>
                                         </form>
 
                                         <form action="{{ route('orders.cancel', $order) }}" method="POST"
-                                              onsubmit="return confirm('Batalkan pesanan ini? Stok bahan akan dikembalikan.');">
+                                              data-confirm-cancel
+                                              data-order-number="#{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}">
                                             @csrf
                                             <input type="hidden" name="return_to" value="queue">
 

@@ -2,12 +2,559 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
 
-/* nambahin anu */
-@source "../**/*.blade.php";
-@source "../**/*.js";
-
+/* Tipografi dan warna utama Kedai Kopi Senja. */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Instrument Sans', 'Aptos', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+
+    --color-white: #fffaf8;
+    --color-black: #3d292c;
+
+    /* Netral bernuansa rose dan taupe. */
+    --color-stone-50: #fff9f7;
+    --color-stone-100: #f9efed;
+    --color-stone-200: #f0dfdc;
+    --color-stone-300: #dfc7c4;
+    --color-stone-400: #c3a3a0;
+    --color-stone-500: #a38481;
+    --color-stone-600: #826563;
+    --color-stone-700: #664d4c;
+    --color-stone-800: #4f3939;
+    --color-stone-900: #3e2c2d;
+    --color-stone-950: #2b1d1e;
+
+    /* Amber digeser ke dusty rose agar tombol tetap satu palet. */
+    --color-amber-50: #fff7f5;
+    --color-amber-100: #fbe9e7;
+    --color-amber-200: #f3d2cf;
+    --color-amber-300: #e6b4ae;
+    --color-amber-400: #d48f88;
+    --color-amber-500: #c47772;
+    --color-amber-600: #af6664;
+    --color-amber-700: #965355;
+    --color-amber-800: #794247;
+    --color-amber-900: #63363c;
+    --color-amber-950: #402126;
+
+    /* Terracotta menjadi warna penekanan sekunder. */
+    --color-orange-50: #fff7f1;
+    --color-orange-100: #f8e9df;
+    --color-orange-200: #edcfc0;
+    --color-orange-300: #dcae96;
+    --color-orange-400: #ce8c74;
+    --color-orange-500: #b96e60;
+    --color-orange-600: #a45b52;
+    --color-orange-700: #8a4944;
+    --color-orange-800: #713a39;
+    --color-orange-900: #5c3031;
+    --color-orange-950: #3f2023;
+
+    /* Status berhasil menggunakan sage yang lembut. */
+    --color-green-50: #f3f6f0;
+    --color-green-100: #e7eee2;
+    --color-green-200: #d2dfca;
+    --color-green-300: #b5caa9;
+    --color-green-400: #91ae86;
+    --color-green-500: #78966f;
+    --color-green-600: #627d5b;
+    --color-green-700: #50684b;
+    --color-green-800: #40543d;
+    --color-green-900: #344433;
+    --color-green-950: #202c20;
+
+    /* Peringatan dan pembatalan memakai berry muted, bukan merah neon. */
+    --color-red-50: #fff5f4;
+    --color-red-100: #fbe7e5;
+    --color-red-200: #f2ceca;
+    --color-red-300: #e5aaa5;
+    --color-red-400: #ce817d;
+    --color-red-500: #b96868;
+    --color-red-600: #a25358;
+    --color-red-700: #86434b;
+    --color-red-800: #6d3941;
+    --color-red-900: #592f37;
+    --color-red-950: #381b23;
+
+    /* Utility biru lama dipetakan ke berry agar tidak ada warna asing. */
+    --color-blue-50: #fff7f5;
+    --color-blue-100: #fbe9e7;
+    --color-blue-200: #f3d2cf;
+    --color-blue-300: #e6b4ae;
+    --color-blue-400: #d48f88;
+    --color-blue-500: #c47772;
+    --color-blue-600: #af6664;
+    --color-blue-700: #965355;
+    --color-blue-800: #794247;
+    --color-blue-900: #63363c;
+    --color-blue-950: #402126;
+
+    /* Kelas gray lama ikut memakai netral hangat. */
+    --color-gray-50: #fff9f7;
+    --color-gray-100: #f9efed;
+    --color-gray-200: #f0dfdc;
+    --color-gray-300: #dfc7c4;
+    --color-gray-400: #c3a3a0;
+    --color-gray-500: #a38481;
+    --color-gray-600: #826563;
+    --color-gray-700: #664d4c;
+    --color-gray-800: #4f3939;
+    --color-gray-900: #3e2c2d;
+    --color-gray-950: #2b1d1e;
+}
+
+:root {
+    color-scheme: light;
+    --cafe-page: #fff8f6;
+    --cafe-ink: #3d292c;
+    --cafe-muted: #92777a;
+    --cafe-surface: #fffaf8;
+    --cafe-field: #fffdfb;
+    --cafe-border: #ead7d8;
+    --cafe-primary: #a85d65;
+    --cafe-primary-dark: #713e47;
+    --cafe-accent: #c98680;
+    --cafe-highlight: #f7e5e4;
+    --cafe-shadow: 0 12px 30px rgba(91, 54, 59, 0.07);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    color: var(--cafe-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app-body,
+.app-guest-main {
+    min-height: 100vh;
+    color: var(--cafe-ink);
+    background-color: var(--cafe-page);
+    background-image:
+        radial-gradient(ellipse at 92% 2%, rgba(220, 164, 157, 0.12), transparent 36rem),
+        linear-gradient(180deg, #fffaf8 0%, #fff7f4 58%, #fff5f2 100%);
+}
+
+/* Sidebar menjadi warna berry gelap seperti panel pada referensi. */
+.app-sidebar {
+    background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.045), transparent 42%),
+        linear-gradient(180deg, #87545a 0%, #75454c 52%, #5d373f 100%);
+    box-shadow: 14px 0 34px rgba(79, 43, 49, 0.12);
+}
+
+.app-sidebar [data-sidebar-link] {
+    border: 1px solid transparent;
+    border-radius: 0.7rem;
+    letter-spacing: 0.005em;
+}
+
+.app-sidebar [data-sidebar-link]:hover {
+    background-color: rgba(255, 249, 247, 0.12);
+}
+
+.app-sidebar [data-sidebar-link][class~="bg-[#ad626c]"] {
+    background: #fff1ee !important;
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #743e47 !important;
+    box-shadow: 0 5px 14px rgba(58, 28, 34, 0.12);
+}
+
+.app-topbar {
+    position: sticky;
+    border-color: var(--cafe-border);
+    background: rgba(255, 250, 248, 0.94);
+    box-shadow: 0 5px 18px rgba(87, 54, 58, 0.045);
+}
+
+.app-topbar::before {
+    display: none;
+}
+
+.app-content h1,
+.app-content h2 {
+    color: #59383d;
+    font-family: var(--font-serif);
+    letter-spacing: -0.025em;
+}
+
+.app-content h1 {
+    font-weight: 600;
+}
+
+.app-content h2 {
+    font-weight: 600;
+}
+
+.app-content .font-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+}
+
+/* Kartu memakai garis halus dan bayangan pendek agar tidak terasa datar. */
+.app-content .rounded-2xl.border,
+.app-content .rounded-xl.border {
+    border-color: var(--cafe-border);
+    box-shadow: 0 8px 24px rgba(87, 54, 58, 0.045);
+}
+
+.app-content .bg-white,
+.app-content .bg-stone-50,
+.app-content [class~="bg-[#fff9f7]"] {
+    background-color: var(--cafe-surface);
+}
+
+.app-content .bg-gradient-to-r {
+    color: #68454a !important;
+    background-image: linear-gradient(118deg, #f4dfdc 0%, #f8eae5 56%, #f0d9d4 100%) !important;
+    border: 1px solid rgba(190, 137, 137, 0.2);
+    box-shadow: 0 12px 28px rgba(126, 79, 83, 0.07);
+}
+
+.app-content .bg-gradient-to-r > p:first-child {
+    color: #95636a !important;
+}
+
+.app-content .bg-gradient-to-r > p:not(:first-child) {
+    color: #805e61 !important;
+}
+
+.app-content .bg-gradient-to-r > a {
+    color: #fffaf8 !important;
+    background-color: #945760 !important;
+}
+
+.app-content .bg-gradient-to-r > a:hover {
+    background-color: #79454e !important;
+}
+
+/* Form tetap jelas, dengan fokus dusty rose. */
+.app-content :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select,
+    textarea
+) {
+    color: var(--cafe-ink);
+    background-color: var(--cafe-field);
+    border-color: var(--cafe-border);
+    border-radius: 0.7rem;
+}
+
+.app-content :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='file']),
+    select,
+    textarea
+):focus {
+    border-color: var(--cafe-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(168, 93, 101, 0.13);
+}
+
+.app-content :is(input, select, textarea):disabled {
+    color: var(--cafe-muted);
+    background-color: #f2e7e5;
+    cursor: not-allowed;
+}
+
+.app-content table {
+    border-color: var(--cafe-border);
+}
+
+.app-content table thead {
+    color: #765358;
+    background-color: #f8e9e8;
+}
+
+.app-content table tbody tr {
+    transition: background-color 160ms ease;
+}
+
+.app-content table tbody tr:hover {
+    background-color: rgba(247, 229, 228, 0.48);
+}
+
+.app-content .shadow-sm {
+    box-shadow: 0 7px 20px rgba(87, 54, 58, 0.045);
+}
+
+.app-content .shadow-md,
+.app-content .shadow-lg {
+    box-shadow: var(--cafe-shadow);
+}
+
+/* Tombol mendapat feedback yang halus tanpa mengubah perilakunya. */
+.app-content button,
+.app-content a[class*="rounded-"] {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+}
+
+.app-content button:not(:disabled):active,
+.app-content a[class*="rounded-"]:active {
+    transform: translateY(1px);
+}
+
+.app-content button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+/* Panel masuk memakai motif garis blush dan aksen editorial. */
+.login-brand-panel {
+    color: #59383d;
+    background:
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.58), transparent 18rem),
+        linear-gradient(145deg, #fff0ed 0%, #f8e6e2 58%, #f2deda 100%);
+}
+
+.login-brand-panel .login-brand-mark {
+    color: #8a555b;
+    border-color: rgba(138, 85, 91, 0.25);
+    background: rgba(255, 250, 248, 0.58);
+    box-shadow: 0 14px 30px rgba(122, 70, 78, 0.1);
+}
+
+.login-brand-panel .login-kicker {
+    color: #9d6267;
+}
+
+.login-brand-panel .login-brand-copy {
+    color: #79575a;
+}
+
+.login-brand-panel .login-ornament {
+    color: #b27679;
+}
+
+/* Kontrol password yang bisa ditampilkan sementara. */
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 3.25rem;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.8rem;
+    display: inline-flex;
+    width: 1.8rem;
+    height: 1.8rem;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    color: #98777b;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.password-toggle:hover {
+    color: var(--cafe-primary-dark);
+    background-color: #f7e8e7;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--cafe-primary);
+    outline-offset: 2px;
+}
+
+/* Notifikasi dapat ditutup tanpa menutupi informasi halaman. */
+[data-dismissible-alert] {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+[data-dismissible-alert].is-dismissing {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+.alert-dismiss {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 0.1rem 0.45rem;
+    color: currentColor;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    opacity: 0.7;
+}
+
+.alert-dismiss:hover {
+    background-color: rgba(120, 64, 71, 0.08);
+    opacity: 1;
+}
+
+.cafe-line-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+/* Dialog konfirmasi pembatalan pesanan, menggantikan confirm bawaan browser. */
+.cafe-confirm-dialog {
+    /* Posisikan dialog tepat di tengah dan jaga ukurannya tetap ringkas. */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(90vw, 26rem);
+    max-width: 26rem;
+    max-height: calc(100vh - 2rem);
+    padding: 0;
+    overflow: visible;
+    color: var(--cafe-ink);
+    border: 0;
+    border-radius: 1.15rem;
+    background: transparent;
+}
+
+.cafe-confirm-dialog::backdrop {
+    background: rgba(54, 36, 39, 0.38);
+    backdrop-filter: blur(3px);
+}
+
+.cafe-confirm-card {
+    padding: 1.35rem;
+    border: 1px solid var(--cafe-border);
+    border-radius: 1.15rem;
+    background: #fffdfb;
+    box-shadow: 0 24px 70px rgba(67, 42, 46, 0.2);
+}
+
+.cafe-confirm-icon {
+    display: flex;
+    width: 2.8rem;
+    height: 2.8rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    border: 1px solid #efd0ca;
+    border-radius: 0.9rem;
+    color: #9a5d60;
+    background: #fff1ed;
+}
+
+.cafe-confirm-eyebrow {
+    margin-bottom: 0.35rem;
+    color: #a16e72;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.cafe-confirm-title {
+    color: #56393e;
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.cafe-confirm-description {
+    margin-top: 0.65rem;
+    color: #806d6e;
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.cafe-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+}
+
+.cafe-confirm-button {
+    min-height: 2.65rem;
+    border-radius: 0.7rem;
+    padding: 0.65rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.cafe-confirm-button:focus-visible {
+    outline: 2px solid var(--cafe-primary);
+    outline-offset: 3px;
+}
+
+.cafe-confirm-button-secondary {
+    border: 1px solid var(--cafe-border);
+    color: #755c60;
+    background: #fffaf8;
+}
+
+.cafe-confirm-button-secondary:hover {
+    background: #f8efec;
+}
+
+.cafe-confirm-button-danger {
+    color: #fffaf8;
+    background: #96575d;
+}
+
+.cafe-confirm-button-danger:hover {
+    background: #7f464e;
+}
+
+.cafe-confirm-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+::selection {
+    color: #4f3035;
+    background: #f0cfd0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.app-content h1::after {
+    display: block;
+    width: 2.6rem;
+    height: 3px;
+    margin-top: 0.48rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cafe-primary), #d7a09a);
+    content: '';
+}
+
+.app-content h2.text-white {
+    color: #fffaf8;
+}
+
+.login-brand-panel h1 {
+    color: #623d43;
+    font-family: 'Segoe Script', 'Lucida Handwriting', 'Brush Script MT', cursive;
+    font-size: clamp(2.6rem, 4vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
 }

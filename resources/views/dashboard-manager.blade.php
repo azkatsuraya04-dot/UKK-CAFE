@@ -11,7 +11,7 @@
             Dashboard
         </p>
 
-        <h1 class="font-serif text-3xl font-bold text-[#432719]">
+        <h1 class="font-serif text-3xl font-bold text-[#4a3035]">
             Selamat Datang, Manajer!
         </h1>
 
@@ -21,19 +21,19 @@
     </div>
 
     {{-- SAMBUTAN --}}
-    <div class="rounded-2xl bg-gradient-to-r from-[#60391f] to-[#95613b] p-7 text-white shadow-lg">
+    <div class="rounded-2xl bg-gradient-to-r from-[#754248] to-[#af777b] p-7 text-white shadow-lg">
         <p class="text-sm text-amber-100">Kedai Kopi Senja</p>
 
         <h2 class="mt-3 font-serif text-2xl font-bold">
             Kelola kedai dengan lebih mudah.
         </h2>
 
-        <p class="mt-2 max-w-xl text-sm leading-6 text-[#f1dfcd]">
+        <p class="mt-2 max-w-xl text-sm leading-6 text-[#f1dcda]">
             Atur menu, komposisi resep, persediaan bahan, dan pantau perkembangan kedai.
         </p>
 
         <a href="{{ route('menus.index') }}"
-           class="mt-5 inline-flex rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-[#60391f] transition hover:bg-amber-50">
+           class="mt-5 inline-flex rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-[#754248] transition hover:bg-amber-50">
             Kelola Menu
         </a>
     </div>
@@ -42,10 +42,13 @@
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
         <a href="{{ route('menus.index') }}"
-           class="rounded-2xl border border-[#eadcc9] bg-[#fffdf9] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+           class="rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
 
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-xl text-amber-800">
-                ☕
+                <svg class="cafe-line-icon h-6 w-6" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/>
+                    <path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M7 6c0-1.2 1.2-1.5 1.2-2.8M12 6c0-1.2 1.2-1.5 1.2-2.8"/>
+                </svg>
             </div>
 
             <p class="text-sm text-stone-500">Jumlah Menu</p>
@@ -60,10 +63,13 @@
         </a>
 
         <a href="{{ route('ingredients.index') }}"
-           class="rounded-2xl border border-[#eadcc9] bg-[#fffdf9] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+           class="rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
 
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-xl text-amber-800">
-                📦
+                <svg class="cafe-line-icon h-6 w-6" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"/>
+                    <path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21M8 5l8.4 4"/>
+                </svg>
             </div>
 
             <p class="text-sm text-stone-500">Jumlah Bahan</p>
@@ -78,10 +84,14 @@
         </a>
 
         <a href="{{ route('recipes.index') }}"
-           class="rounded-2xl border border-[#eadcc9] bg-[#fffdf9] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+           class="rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
 
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-xl text-green-800">
-                📋
+                <svg class="cafe-line-icon h-6 w-6" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.5h8M9 3.5h6a1 1 0 0 1 1 1v2H8v-2a1 1 0 0 1 1-1Z"/>
+                    <rect x="5" y="5.5" width="14" height="16" rx="2"/>
+                    <path d="M8.5 11h7M8.5 15h7"/>
+                </svg>
             </div>
 
             <p class="text-sm text-stone-500">Menu Memiliki Resep</p>
@@ -96,10 +106,13 @@
         </a>
 
         <a href="{{ route('ingredients.index', ['status' => 'menipis']) }}"
-           class="rounded-2xl border border-[#eadcc9] bg-[#fffdf9] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+           class="rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
 
             <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-red-100 text-xl text-red-700">
-                ⚠
+                <svg class="cafe-line-icon h-6 w-6" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 22 20H2L12 3Z"/>
+                    <path d="M12 9v5M12 17.2v.1"/>
+                </svg>
             </div>
 
             <p class="text-sm text-stone-500">Bahan Menipis</p>
