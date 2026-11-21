@@ -12,11 +12,51 @@ use Illuminate\Support\Facades\Hash;
  */
 class AuthController extends Controller
 {
-    /** Registrasi akun Pelanggan menggunakan nomor HP. */
+    /**
+     * Aturan password untuk registrasi dan penggantian password.
+     *
+     * Ketentuan:
+     * - Minimal 8 karakter.
+     * - Minimal 1 huruf besar.
+     * - Minimal 1 angka.
+     * - Simbol tidak wajib.
+     */
+    private function passwordRules(): array
+    {
+        return [
+            'required',
+            'string',
+            'min:8',
+            'regex:/^(?=.*[A-Z])(?=.*[0-9]).+$/',
+            'confirmed',
+        ];
+    }
+
+    /**
+     * Pesan validasi password dalam Bahasa Indonesia.
+     */
+    private function passwordMessages(): array
+    {
+        return [
+            'password.required' => 'Password wajib diisi.',
+            'password.string' => 'Password harus berupa teks.',
+            'password.min' => 'Password minimal harus 8 karakter.',
+            'password.regex' => 'Password harus memiliki minimal 1 huruf besar dan 1 angka.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+        ];
+    }
+
+    /**
+     * Registrasi akun Pelanggan menggunakan nomor HP.
+     */
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            ],
             'phone' => [
                 'required',
                 'string',
@@ -24,8 +64,17 @@ class AuthController extends Controller
                 'regex:/^[0-9]{10,20}$/',
                 'unique:users,phone',
             ],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            'password' => $this->passwordRules(),
+        ], array_merge(
+            [
+                'name.required' => 'Nama lengkap wajib diisi.',
+                'name.max' => 'Nama maksimal 255 karakter.',
+                'phone.required' => 'Nomor HP wajib diisi.',
+                'phone.regex' => 'Nomor HP harus terdiri dari 10 sampai 20 digit angka.',
+                'phone.unique' => 'Nomor HP sudah terdaftar. Gunakan nomor lain.',
+            ],
+            $this->passwordMessages()
+        ));
 
         $user = User::create([
             'name' => trim($validated['name']),
@@ -50,19 +99,33 @@ class AuthController extends Controller
         ], 201);
     }
 
-    /** Memeriksa kredensial dan membuat token akses Pelanggan. */
+    /**
+     * Memeriksa kredensial dan membuat token akses Pelanggan.
+     */
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'phone' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'phone' => [
+                'required',
+                'string',
+            ],
+            'password' => [
+                'required',
+                'string',
+            ],
+        ], [
+            'phone.required' => 'Nomor HP wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
         $user = User::where('phone', $validated['phone'])
             ->where('role', 'pelanggan')
             ->first();
 
-        if (!$user || !Hash::check($validated['password'], $user->password)) {
+        if (
+            !$user ||
+            !Hash::check($validated['password'], $user->password)
+        ) {
             return response()->json([
                 'message' => 'Nomor HP atau password salah.',
             ], 401);
@@ -83,7 +146,9 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Mencabut token akses yang sedang digunakan. */
+    /**
+     * Mencabut token akses yang sedang digunakan.
+     */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()?->delete();
@@ -93,13 +158,23 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Mengubah password dan mencabut token dari perangkat lain. */
+    /**
+     * Mengubah password dan mencabut token dari perangkat lain.
+     */
     public function changePassword(Request $request)
     {
         $validated = $request->validate([
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            'current_password' => [
+                'required',
+                'string',
+            ],
+            'password' => $this->passwordRules(),
+        ], array_merge(
+            [
+                'current_password.required' => 'Password saat ini wajib diisi.',
+            ],
+            $this->passwordMessages()
+        ));
 
         $user = $request->user();
 

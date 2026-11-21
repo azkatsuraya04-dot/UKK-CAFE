@@ -17,8 +17,8 @@ class CustomerAuthTest extends TestCase
         $response = $this->postJson('/api/register', [
             'name' => 'Pelanggan Test',
             'phone' => '081234567890',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
             'role' => 'manager',
         ]);
 
@@ -31,7 +31,7 @@ class CustomerAuthTest extends TestCase
 
         $user = User::where('phone', '081234567890')->firstOrFail();
 
-        $this->assertTrue(Hash::check('password123', $user->password));
+        $this->assertTrue(Hash::check('Password123', $user->password));
         $this->assertSame('pelanggan', $user->role);
     }
 
@@ -101,15 +101,15 @@ class CustomerAuthTest extends TestCase
         $this->withToken($token)
             ->putJson('/api/password', [
                 'current_password' => 'password123',
-                'password' => 'newpassword123',
-                'password_confirmation' => 'newpassword123',
+                'password' => 'NewPassword123',
+                'password_confirmation' => 'NewPassword123',
             ])
             ->assertOk()
             ->assertJsonPath('must_change_password', false);
 
         $user->refresh();
 
-        $this->assertTrue(Hash::check('newpassword123', $user->password));
+        $this->assertTrue(Hash::check('NewPassword123', $user->password));
         $this->assertFalse(Hash::check('password123', $user->password));
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }

@@ -1,6 +1,6 @@
-
 import 'dart:async';
 
+import 'screens/auth/auth_screens.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,7 +104,7 @@ class _SplashScreenState extends State<SplashScreen>
 
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => const LoginScreen(),
+              builder: (context) => const CustomerLoginScreen(),
             ),
           );
         },
