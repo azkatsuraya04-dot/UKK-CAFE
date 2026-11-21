@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Pengujian stok masuk, batas minimum, dan laporan bahan menipis. */
 class StockEntryTest extends TestCase
 {
     use RefreshDatabase;

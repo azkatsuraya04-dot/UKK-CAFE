@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'tax',
     'total',
 ])]
+/** Data utama transaksi, pemilik pesanan, status, dan ringkasan biaya. */
 class Order extends Model
 {
     use HasFactory;

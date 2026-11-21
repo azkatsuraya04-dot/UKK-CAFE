@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'password',
     'must_change_password',
 ])]
+/** Akun Manajer, Kasir, dan Pelanggan beserta relasi aktivitasnya. */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

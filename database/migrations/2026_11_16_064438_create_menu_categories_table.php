@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /** Membuat tabel master kategori menu. */
     public function up(): void
     {
         Schema::create('menu_categories', function (Blueprint $table) {
@@ -22,6 +23,7 @@ return new class extends Migration
         });
     }
 
+    /** Menghapus tabel kategori ketika migration dibatalkan. */
     public function down(): void
     {
         Schema::dropIfExists('menu_categories');

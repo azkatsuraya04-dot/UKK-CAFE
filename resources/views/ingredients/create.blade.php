@@ -3,6 +3,7 @@
 
 @section('title', 'Tambah Bahan - Kedai Kopi Senja')
 
+    {{-- HALAMAN FORM TAMBAH BAHAN --}}
 @section('content')
 
 <div class="mb-7">
@@ -28,6 +29,7 @@
 
 <div class="max-w-4xl rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-6 shadow-sm sm:p-8">
 
+    {{-- FORM MENGGUNAKAN PARTIAL YANG SAMA DENGAN HALAMAN EDIT --}}
     <form action="{{ route('ingredients.store') }}" method="POST">
         @csrf
 

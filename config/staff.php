@@ -1,6 +1,7 @@
 
 <?php
 
+// Kredensial awal akun staf dibaca oleh StaffUserSeeder dari konfigurasi ini.
 return [
     'manager' => [
         'username' => env('STAFF_MANAGER_USERNAME'),

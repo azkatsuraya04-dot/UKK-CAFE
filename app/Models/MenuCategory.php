@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'code',
     'name',
 ])]
+/** Data kategori yang digunakan untuk mengelompokkan menu. */
 class MenuCategory extends Model
 {
     use HasFactory;

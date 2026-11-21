@@ -3,6 +3,7 @@
 
 @section('title', 'Impor Data CSV')
 
+    {{-- HALAMAN IMPOR DATA BAHAN, MENU, DAN RESEP --}}
 @section('content')
 <div class="space-y-6">
 
@@ -17,6 +18,7 @@
         </p>
     </div>
 
+    {{-- NOTIFIKASI STATUS DAN VALIDASI IMPOR --}}
     @if (session('success'))
         <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
             {{ session('success') }}
@@ -39,6 +41,7 @@
         $result = session('import_result');
     @endphp
 
+    {{-- RINGKASAN HASIL IMPOR DAN TAUTAN LAPORAN --}}
     @if ($result)
         <div class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -154,6 +157,7 @@
             Ketiga file wajib diunggah dalam satu proses.
         </p>
 
+        {{-- FORM UNGGAH TIGA FILE CSV --}}
         <form
             action="{{ route('data-import.store') }}"
             method="POST"

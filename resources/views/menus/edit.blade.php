@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+    {{-- HALAMAN FORM EDIT MENU --}}
 @section('content')
 <div class="mx-auto max-w-3xl space-y-6">
 
@@ -19,6 +20,7 @@
     </div>
 
     <div class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
+        {{-- FORM MENU DIPAKAI BERSAMA OLEH HALAMAN TAMBAH DAN EDIT --}}
         @include('menus._form')
     </div>
 

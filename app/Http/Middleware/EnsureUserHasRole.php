@@ -6,8 +6,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/** Membatasi akses halaman berdasarkan peran pengguna yang sedang login. */
 class EnsureUserHasRole
 {
+    /** Memeriksa peran sebelum request diteruskan ke route tujuan. */
     public function handle(
         Request $request,
         Closure $next,

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Tests\TestCase;
 
+/** Pengujian dasar halaman awal aplikasi. */
 class ExampleTest extends TestCase
 {
     public function test_guest_is_redirected_to_login_page(): void

@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
+/** Pengujian unit dasar bawaan proyek. */
 class ExampleTest extends TestCase
 {
     /**

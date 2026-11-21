@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /** Menambahkan kode unik untuk identitas menu. */
     public function up(): void
     {
         Schema::table('menus', function (Blueprint $table) {
@@ -16,6 +17,7 @@ return new class extends Migration
         });
     }
 
+    /** Menghapus kolom kode menu ketika migration dibatalkan. */
     public function down(): void
     {
         Schema::table('menus', function (Blueprint $table) {

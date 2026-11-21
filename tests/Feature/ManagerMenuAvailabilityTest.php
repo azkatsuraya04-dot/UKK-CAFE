@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
+/** Pengujian status ketersediaan resep pada daftar menu Manajer. */
 class ManagerMenuAvailabilityTest extends TestCase
 {
     use RefreshDatabase;

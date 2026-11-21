@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'ingredient_id',
     'quantity',
 ])]
+/** Baris komposisi resep yang menghubungkan resep, bahan, dan takaran. */
 class RecipeDetail extends Model
 {
     use HasFactory;

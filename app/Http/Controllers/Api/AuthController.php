@@ -7,8 +7,12 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Menangani autentikasi Pelanggan melalui REST API.
+ */
 class AuthController extends Controller
 {
+    /** Registrasi akun Pelanggan menggunakan nomor HP. */
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -46,6 +50,7 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /** Memeriksa kredensial dan membuat token akses Pelanggan. */
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -78,6 +83,7 @@ class AuthController extends Controller
         ]);
     }
 
+    /** Mencabut token akses yang sedang digunakan. */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()?->delete();
@@ -87,6 +93,7 @@ class AuthController extends Controller
         ]);
     }
 
+    /** Mengubah password dan mencabut token dari perangkat lain. */
     public function changePassword(Request $request)
     {
         $validated = $request->validate([

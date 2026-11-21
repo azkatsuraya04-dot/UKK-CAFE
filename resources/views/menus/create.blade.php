@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+    {{-- HALAMAN FORM TAMBAH MENU --}}
 @section('content')
 <div class="mx-auto max-w-3xl space-y-6">
 
@@ -25,6 +26,7 @@
                 Belum ada kategori menu. Tambahkan kategori terlebih dahulu.
             </div>
         @else
+            {{-- FORM MENU DIPAKAI BERSAMA OLEH HALAMAN TAMBAH DAN EDIT --}}
             @include('menus._form')
         @endif
 

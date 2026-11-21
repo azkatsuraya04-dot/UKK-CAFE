@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'unit_price',
     'price_updated_at',
 ])]
+/** Data bahan baku, stok, satuan dasar, dan harga per satuan. */
 class Ingredient extends Model
 {
     use HasFactory;

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'ingredient_id',
     'quantity_used',
 ])]
+/** Catatan jumlah bahan yang dipakai oleh satu detail pesanan. */
 class OrderIngredientUsage extends Model
 {
     use HasFactory;

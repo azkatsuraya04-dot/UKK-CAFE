@@ -3,6 +3,7 @@
 
 @section('title', 'Edit Bahan - Kedai Kopi Senja')
 
+    {{-- HALAMAN FORM EDIT BAHAN --}}
 @section('content')
 
 <div class="mb-7">
@@ -28,6 +29,7 @@
 
 <div class="max-w-4xl rounded-2xl border border-[#ead7d8] bg-[#fff9f7] p-6 shadow-sm sm:p-8">
 
+    {{-- FORM EDIT MEMAKAI PARTIAL AGAR STRUKTUR INPUT KONSISTEN --}}
     <form action="{{ route('ingredients.update', $ingredient) }}" method="POST">
         @csrf
         @method('PUT')

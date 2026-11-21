@@ -8,6 +8,7 @@ use RuntimeException;
 
 class DemoStockSeeder extends Seeder
 {
+    /** Menyiapkan stok awal demo satu kali sesuai file seed stok demo. */
     public function run(): void
     {
         // Penanda yang dibuat oleh proses impor lama.
@@ -174,6 +175,7 @@ class DemoStockSeeder extends Seeder
         );
     }
 
+    /** Menormalkan spasi nama bahan dari CSV stok demo. */
     private function cleanName(mixed $value): string
     {
         return preg_replace(

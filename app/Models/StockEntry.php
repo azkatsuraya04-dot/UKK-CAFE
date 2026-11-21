@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'entry_date',
     'quantity',
 ])]
+/** Riwayat penambahan stok bahan yang dicatat oleh pengguna. */
 class StockEntry extends Model
 {
     use HasFactory;

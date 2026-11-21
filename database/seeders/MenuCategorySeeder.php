@@ -8,6 +8,7 @@ use RuntimeException;
 
 class MenuCategorySeeder extends Seeder
 {
+    /** Mengimpor master kategori secara aman tanpa membuat data duplikat. */
     public function run(): void
     {
         $path = database_path(
@@ -138,6 +139,7 @@ class MenuCategorySeeder extends Seeder
         $this->command?->info("Kategori sudah tersedia: {$existing}");
     }
 
+    /** Merapikan spasi pada nama kategori. */
     private function cleanName(mixed $value): string
     {
         return preg_replace(
@@ -147,6 +149,7 @@ class MenuCategorySeeder extends Seeder
         ) ?? '';
     }
 
+    /** Membuat kunci nama kategori untuk pemeriksaan duplikasi. */
     private function nameKey(mixed $value): string
     {
         $name = $this->cleanName($value);

@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Pengujian validasi nama bahan, normalisasi spasi, dan keunikan. */
 class IngredientValidationTest extends TestCase
 {
     use RefreshDatabase;

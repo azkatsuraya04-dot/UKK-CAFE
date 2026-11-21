@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
+/** Pengujian penanda resep lengkap dan tidak lengkap setelah impor CSV. */
 class CafeDataImportCompletenessTest extends TestCase
 {
     use RefreshDatabase;

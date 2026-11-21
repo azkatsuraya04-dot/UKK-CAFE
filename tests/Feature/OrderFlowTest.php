@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
+/** Pengujian alur pesanan, stok, struk, status, dan pembatalan oleh Kasir. */
 class OrderFlowTest extends TestCase
 {
     use RefreshDatabase;

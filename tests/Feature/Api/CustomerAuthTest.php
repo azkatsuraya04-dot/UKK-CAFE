@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+/** Pengujian registrasi, login, logout, dan ganti password Pelanggan melalui API. */
 class CustomerAuthTest extends TestCase
 {
     use RefreshDatabase;

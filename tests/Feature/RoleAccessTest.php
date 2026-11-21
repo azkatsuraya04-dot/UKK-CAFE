@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** Pengujian pembatasan route dan aksi berdasarkan peran pengguna. */
 class RoleAccessTest extends TestCase
 {
     public function test_manager_cannot_update_or_cancel_orders(): void

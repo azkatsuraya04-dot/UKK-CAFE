@@ -8,6 +8,7 @@ use RuntimeException;
 
 class StaffUserSeeder extends Seeder
 {
+    /** Menyiapkan akun awal Manajer dan Kasir dari konfigurasi. */
     public function run(): void
     {
         $accounts = [

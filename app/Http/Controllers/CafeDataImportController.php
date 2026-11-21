@@ -8,11 +8,13 @@ use Throwable;
 
 class CafeDataImportController extends Controller
 {
+    /** Menampilkan halaman unggah tiga file data awal. */
     public function index()
     {
         return view('data-import.index');
     }
 
+    /** Memvalidasi file CSV lalu menyerahkannya ke service impor. */
     public function store(
         Request $request,
         CafeDataImportService $importer
@@ -64,6 +66,7 @@ class CafeDataImportController extends Controller
         }
     }
 
+    /** Mengunduh laporan baris CSV yang dilewati saat impor. */
     public function downloadReport(string $filename)
     {
         abort_unless(

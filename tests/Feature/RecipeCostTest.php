@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
+/** Pengujian HPP, margin, dan pembatasan informasi biaya untuk Kasir. */
 class RecipeCostTest extends TestCase
 {
     use RefreshDatabase;

@@ -6,6 +6,7 @@ use App\Models\Ingredient;
 
 class LowStockReportController extends Controller
 {
+    /** Menampilkan bahan dengan stok di bawah atau sama dengan batas minimum. */
     public function index()
     {
         $ingredients = Ingredient::query()

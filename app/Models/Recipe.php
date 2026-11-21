@@ -12,10 +12,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'menu_id',
     'is_complete',
 ])]
+/** Resep milik menu beserta status kelengkapan bahan yang berhasil dipetakan. */
 class Recipe extends Model
 {
     use HasFactory;
 
+    /** Memastikan penanda kelengkapan resep dibaca sebagai boolean. */
     protected function casts(): array
     {
         return [

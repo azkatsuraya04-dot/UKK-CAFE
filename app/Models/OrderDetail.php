@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'hpp_per_unit_at_order',
     'subtotal_item',
 ])]
+/** Baris item dalam pesanan, termasuk snapshot harga saat transaksi. */
 class OrderDetail extends Model
 {
     use HasFactory;

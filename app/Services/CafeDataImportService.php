@@ -12,6 +12,7 @@ class CafeDataImportService
     private array $summary = [];
     private array $reportRows = [];
 
+    /** Mengatur urutan validasi, impor bahan/menu/resep, dan pembuatan laporan. */
     public function import(
         UploadedFile $ingredientFile,
         UploadedFile $menuFile,
@@ -63,6 +64,7 @@ class CafeDataImportService
         return $this->summary;
     }
 
+    /** Membaca CSV, memeriksa header, dan menyimpan nomor baris sumber. */
     private function readCsv(
         UploadedFile $file,
         string $fileName,
@@ -143,11 +145,13 @@ class CafeDataImportService
         return $rows;
     }
 
+    /** Merapikan spasi pada nama sebelum pencocokan data. */
     private function cleanName(mixed $value): string
     {
         return preg_replace('/\s+/u', ' ', trim((string) $value)) ?? '';
     }
 
+    /** Membuat kunci nama agar pencocokan tidak terpengaruh kapitalisasi. */
     private function nameKey(mixed $value): string
     {
         $name = $this->cleanName($value);
@@ -157,6 +161,7 @@ class CafeDataImportService
             : strtolower($name);
     }
 
+    /** Mengubah satuan CSV ke satuan dasar beserta faktor konversinya. */
     private function unitInfo(string $unit): ?array
     {
         $unit = strtolower(trim($unit));
@@ -171,6 +176,7 @@ class CafeDataImportService
         };
     }
 
+    /** Memastikan nilai angka yang dipakai lebih besar dari nol. */
     private function positiveNumber(mixed $value): ?float
     {
         $value = trim((string) $value);
@@ -188,6 +194,7 @@ class CafeDataImportService
         return $number;
     }
 
+    /** Menambahkan satu catatan hasil impor ke laporan CSV. */
     private function addReport(
         string $file,
         int|string $line,
@@ -202,6 +209,7 @@ class CafeDataImportService
         ];
     }
 
+    /** Mengimpor bahan tanpa menimpa stok dan harga bahan yang sudah ada. */
     private function importIngredients(array $rows): void
     {
         $seenCodes = [];
@@ -384,6 +392,7 @@ class CafeDataImportService
         }
     }
 
+    /** Mengimpor menu dan mencocokkannya dengan kategori yang tersedia. */
     private function importMenus(array $rows): void
     {
         $categoryMap = [];
@@ -503,6 +512,7 @@ class CafeDataImportService
         }
     }
 
+    /** Memetakan bahan resep; baris dengan bahan yang tidak dikenal dilewati. */
     private function importRecipes(array $rows): void
     {
         $ingredientMap = [];
@@ -710,6 +720,7 @@ class CafeDataImportService
         }
     }
 
+    /** Memeriksa menu yang tidak memiliki komposisi resep valid/lengkap. */
     private function checkMenusWithoutRecipe(): void
     {
         $this->summary['menus_without_valid_recipe'] = DB::table('menus')
@@ -723,6 +734,7 @@ class CafeDataImportService
             ->count('menus.id');
     }
 
+    /** Menulis laporan hasil impor dan baris CSV yang dilewati. */
     private function writeReport(): string
     {
         $directory = storage_path('app/cafe-import-reports');

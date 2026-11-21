@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class SalesReportController extends Controller
 {
+    /** Menyusun laporan jumlah dan nilai penjualan berdasarkan periode/menu. */
     public function index(Request $request)
     {
         $validated = $request->validate([
